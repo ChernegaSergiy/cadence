@@ -4,8 +4,10 @@ class Player
     private Adw\ToolbarView $view;
     private Adw\OverlaySplitView $split;
     private array $indicators = [];
-    private ?Gtk\Label $timeline = null;
     private array $tabs = [];
+    private Adw\WindowTitle $heading;
+    private Gtk\ListBox $sidebar;
+    private Adw\Breakpoint $compact;
     private array $history = [];
     private Gtk\Button $back;
     private array $favorites = [0, 4, 6, 12, 19];
@@ -24,7 +26,12 @@ class Player
         $bar->setTitleWidget(label('Cadence', 'heading'));
         $bar->setShowEndTitleButtons(false);
         $side->addTopBar($bar);
-        $list = box(true, 4, 12);
+        $list = $this->sidebar = new Gtk\ListBox();
+        $list->addCssClass('navigation-sidebar');
+        $list->connect('row-activated', function ($list, $selected) {
+            $name = array_search($selected, $this->tabs, true);
+            if ($name !== false) $this->open($name);
+        });
         $groups = [
             'Library' => ['Albums' => 'media-optical', 'Songs' => 'audio-x-generic', 'Artists' => 'avatar-default'],
             'Collection' => ['Now playing' => 'media-playback-start', 'Favorites' => 'starred', 'Play queue' => 'view-list'],
@@ -36,12 +43,17 @@ class Player
             $heading->setMarginStart(12);
             $heading->setMarginTop(18);
             $heading->setMarginBottom(5);
-            $list->append($heading);
+            $section = new Gtk\ListBoxRow();
+            $section->selectable = false;
+            $section->setActivatable(false);
+            $section->setChild($heading);
+            $list->append($section);
             foreach ($items as $name => $symbol) {
-                $row = box(false, 13, 6);
+                $row = box(false, 12, 5);
                 $row->append(new Gtk\Image($symbol . '-symbolic'));
                 $row->append(label($name));
-                $tab = button($row, fn() => $this->open($name));
+                $tab = new Gtk\ListBoxRow();
+                $tab->setChild($row);
                 $list->append($this->tabs[$name] = $tab);
             }
         }
@@ -49,7 +61,8 @@ class Player
         $this->split->setSidebar($side);
         $this->view = new Adw\ToolbarView();
         $header = new Adw\HeaderBar();
-        $header->setTitleWidget(new Gtk\Label(''));
+        $this->heading = new Adw\WindowTitle();
+        $header->setTitleWidget($this->heading);
         $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn() =>
             $this->split->setShowSidebar(!$this->split->getShowSidebar())));
         $header->packStart($this->back = icon('go-previous', 'Back', function () {
@@ -59,7 +72,11 @@ class Player
         $header->packEnd(icon('system-search', 'Search', fn() => $this->open('Search')));
         $this->view->addTopBar($header);
         $this->split->setContent($this->view);
+        $window->setSizeRequest(380, 440);
+        $this->compact = new Adw\Breakpoint('max-width: 800px');
+        $this->compact->addSetter($this->split, 'collapsed', true);
         $this->setupAudio();
+        $window->addBreakpoint($this->compact);
         $this->open('Albums');
     }
 
@@ -73,32 +90,31 @@ class Player
         }
         $this->location = [$name, $ids];
         $this->back->setSensitive((bool)$this->history);
-        foreach ($this->tabs as $title => $tab) {
-            $tab->removeCssClass('suggested-action');
-            $tab->addCssClass('flat');
-            if ($title === $name) {
-                $tab->removeCssClass('flat');
-                $tab->addCssClass('suggested-action');
-            }
-        }
-        $this->timeline = null;
+        $this->sidebar->selectRow($this->tabs[$name] ?? null);
+        if ($this->split->getCollapsed()) $this->split->setShowSidebar(false);
+        $this->heading->setTitle($name);
+        $this->heading->setSubtitle('');
+        if ($parent = $this->full->getParent()) $parent->remove($this->full);
         $this->indicators = [];
         $body = box(true, 12, 24);
-        $body->setMarginTop(4);
-        $body->append(label($name, 'title-1'));
-        $this->view->setContent(scroll($body));
-        $this->bigClock = $this->bigPlay = null;
+        $body->setMarginTop(12);
+        $clamp = new Adw\Clamp();
+        $clamp->setMaximumSize(1040);
+        $clamp->tightening_threshold = 960;
+        $clamp->setChild($body);
+        $this->view->setContent(scroll($clamp));
         $this->footer->setVisible($name !== 'Now playing' || $ids !== null);
         if ($name === 'Now playing' && $ids === null) {
-            $this->now($body);
+            $clamp->setMaximumSize(510);
+            $clamp->tightening_threshold = 460;
+            $body->append($this->full);
         } elseif ($ids !== null) {
             $t = $this->tracks[$ids[0]];
-            $summary = box(false, 24, 8);
+            $summary = box(true, 12, 8);
             $summary->append(cover($t['cover'], 184));
             $meta = box(true, 12);
-            $meta->setValign(Gtk\Align::CENTER);
-            $meta->append(label($name === $t['artist'] ? 'Artist collection' : $t['artist'], 'title-2'));
-            $meta->append(label($this->countLabel($ids, 'song'), 'dim-label'));
+            $meta->setHalign(Gtk\Align::CENTER);
+            $this->heading->setSubtitle(($name === $t['artist'] ? 'Artist collection' : $t['artist']).' · '.$this->countLabel($ids, 'song'));
             $actions = box(false, 8);
             $play = new Gtk\Button('Play all');
             $play->addCssClass('suggested-action');
@@ -117,12 +133,12 @@ class Player
             $body->append($summary);
             $this->songs($body, $ids);
         } elseif ($name === 'Search') {
-            $entry = new Gtk\Entry();
-            $entry->setPlaceholderText('Songs, artists or albums');
+            $entry = new Gtk\SearchEntry();
+            $entry->placeholder_text = 'Songs, artists or albums';
             $body->append($entry);
             $results = box(true);
             $body->append($results);
-            $entry->connect('changed', function ($entry) use ($results) {
+            $entry->connect('search-changed', function ($entry) use ($results) {
                 while ($child = $results->getFirstChild()) $results->remove($child);
                 $q = trim($entry->getText());
                 $find = function_exists('mb_stripos') ? 'mb_stripos' : 'stripos';
@@ -138,26 +154,29 @@ class Player
                 $key = $name === 'Albums' ? $t['artist']."\n".$t['album'] : $t['artist'];
                 $groups[$key][] = $id;
             }
-            $body->append(label($this->countLabel($groups, $name === 'Albums' ? 'album' : 'artist').'   ·   '.$this->countLabel($this->tracks, 'song'), 'dim-label'));
-            foreach (array_chunk($groups, 4) as $chunk) {
-                $line = box(false, 4);
-                $line->setHomogeneous(true);
-                foreach ($chunk as $group) {
-                    $t = $this->tracks[$group[0]];
-                    $title = $name === 'Albums' ? $t['album'] : $t['artist'];
-                    $card = box(true, 4);
-                    $card->append(cover($t['cover'], 164));
-                    $caption = label($title, 'heading');
-                    $caption->setXalign(0.5);
-                    $caption->setMarginTop(5);
-                    $card->append($caption);
-                    $subtitle = label($name === 'Albums' ? $t['artist'] : $this->countLabel($group, 'song'), 'dim-label');
-                    $subtitle->setXalign(0.5);
-                    $card->append($subtitle);
-                    $line->append(button($card, fn() => $this->open($title, $group)));
-                }
-                for ($i = count($chunk); $i < 4; $i++) $line->append(box(true));
-                $body->append($line);
+            $this->heading->setSubtitle($this->countLabel($groups, $name === 'Albums' ? 'album' : 'artist')
+                .' · '.$this->countLabel($this->tracks, 'song'));
+            $flow = new Gtk\FlowBox();
+            $flow->setSelectionMode(Gtk\SelectionMode::NONE);
+            $flow->setHomogeneous(true);
+            $flow->setMinChildrenPerLine(1);
+            $flow->setMaxChildrenPerLine(5);
+            $flow->setRowSpacing(16);
+            $flow->setColumnSpacing(8);
+            $body->append($flow);
+            foreach ($groups as $group) {
+                $t = $this->tracks[$group[0]];
+                $title = $name === 'Albums' ? $t['album'] : $t['artist'];
+                $card = box(true, 4);
+                $card->append(cover($t['cover'], 156));
+                $caption = label($title, 'heading');
+                $caption->setMarginTop(5);
+                $caption->setXalign(0.5);
+                $card->append($caption);
+                $subtitle = label($name === 'Albums' ? $t['artist'] : $this->countLabel($group, 'song'), 'dim-label');
+                $subtitle->setXalign(0.5);
+                $card->append($subtitle);
+                $flow->append(button($card, fn() => $this->open($title, $group)));
             }
         } else {
             $ids = match ($name) {
@@ -180,72 +199,132 @@ class Player
     private function songs(Gtk\Box $body, array $ids): void
     {
         $this->indicators = [];
-        if (!$ids) $body->append(label('No songs here yet', 'dim-label'));
-        foreach ($ids as $id) {
-            $t = $this->tracks[$id];
-            $row = box(false, 14);
-            $line = box(false, 14, 3);
-            $line->append(cover($t['cover'], 42));
-            $text = box(true, 2);
-            $text->setHexpand(true);
-            $text->append(label($t['title'], 'heading'));
-            $text->append(label($t['artist'], 'dim-label'));
-            $line->append($text);
-            $line->append(label($t['album'], 'dim-label'));
-            $this->indicators[$id] = new Gtk\Image($this->current === $id && $this->audio?->loaded()
-                ? 'audio-volume-high-symbolic' : 'media-playback-start-symbolic');
-            $line->append($this->indicators[$id]);
-            $play = button($line, fn() => $this->select($id, $ids));
-            $play->setHexpand(true);
-            $row->append($play);
-            $row->append(icon(in_array($id, $this->favorites) ? 'starred' : 'non-starred', 'Toggle favorite',
-                function ($button) use ($id) {
-                    $index = array_search($id, $this->favorites);
-                    if ($index === false) $this->favorites[] = $id;
-                    else unset($this->favorites[$index]);
-                    $button->setIconName($index === false ? 'starred-symbolic' : 'non-starred-symbolic');
-                }));
-            if ($this->location[0] !== 'Play queue') {
-                $row->append(icon('list-add', 'Play next', function () use ($id) {
-                    if ($id === $this->current) return;
-                    $this->queue = array_values(array_diff($this->queue, [$id]));
-                    $position = array_search($this->current, $this->queue, true);
-                    array_splice($this->queue, $position + 1, 0, [$id]);
-                    $this->notice('Playing next: '.$this->tracks[$id]['title']);
-                }));
-            } elseif ($id !== $this->current) {
-                $row->append(icon('list-remove', 'Remove from queue', function () use ($id) {
-                    $this->queue = array_values(array_diff($this->queue, [$id]));
-                    $this->open('Play queue', null, false);
-                }));
-            }
-            $body->append($row);
+        if (!$ids) {
+            $body->append(new Adw\StatusPage(['title' => 'No songs here yet', 'icon-name' => 'audio-x-generic-symbolic']));
+            return;
         }
+        $list = new Gtk\ListBox();
+        $list->addCssClass('boxed-list');
+        $list->setSelectionMode(Gtk\SelectionMode::NONE);
+        $list->connect('row-activated', fn($list, $row) => $this->select($ids[$row->getIndex()], $ids));
+        foreach ($ids as $id) {
+            $track = $this->tracks[$id];
+            $row = new Adw\ActionRow();
+            $row->use_markup = false;
+            $row->setTitle($track['title']);
+            $row->setSubtitle($track['artist'].'  ·  '.$track['album']);
+            $row->title_lines = $row->subtitle_lines = 1;
+            $row->setActivatable(true);
+            $row->addPrefix(cover($track['cover'], 40));
+
+            $indicator = new Gtk\Image('audio-volume-high-symbolic');
+            $indicator->addCssClass('accent');
+            $indicator->setVisible($id === $this->current && $this->audio?->loaded());
+            $this->indicators[$id] = $indicator;
+            $row->addSuffix($indicator);
+
+            $star = new Gtk\ToggleButton();
+            $star->setValign(Gtk\Align::CENTER);
+            $star->addCssClass('flat');
+            $star->addCssClass('circular');
+            $star->setTooltipText('Favorite');
+            $star->setActive(in_array($id, $this->favorites, true));
+            $star->setIconName($star->getActive() ? 'starred-symbolic' : 'non-starred-symbolic');
+            $star->connect('toggled', function ($star) use ($id) {
+                $this->favorites = array_values(array_diff($this->favorites, [$id]));
+                if ($star->getActive()) $this->favorites[] = $id;
+                $star->setIconName($star->getActive() ? 'starred-symbolic' : 'non-starred-symbolic');
+                if ($this->location[0] === 'Favorites') $this->open('Favorites', null, false);
+            });
+            $row->addSuffix($star);
+            $row->addSuffix($this->songMenu($id));
+            $list->append($row);
+        }
+        $body->append($list);
+    }
+
+    private function songMenu(int $id): Gtk\MenuButton
+    {
+        $menu = new Gtk\MenuButton();
+        $menu->setValign(Gtk\Align::CENTER);
+        $menu->setIconName('view-more-symbolic');
+        $menu->setTooltipText('Song options');
+        $menu->addCssClass('flat');
+        $popup = new Gtk\Popover();
+        $options = box(true, 2);
+        $popup->setChild($options);
+        $menu->setPopover($popup);
+        $actions = [
+            'Play next' => function () use ($id) {
+                if ($this->current === $id) {
+                    $this->notice('This song is already selected');
+                    return;
+                }
+                $this->queue = array_values(array_diff($this->queue, [$id]));
+                $position = array_search($this->current, $this->queue, true);
+                array_splice($this->queue, $position + 1, 0, [$id]);
+                $this->notice('Playing next: '.$this->tracks[$id]['title']);
+                if ($this->location[0] === 'Play queue') $this->open('Play queue', null, false);
+            },
+            'Show album' => function () use ($id) {
+                $t = $this->tracks[$id];
+                $album = array_filter($this->tracks, fn($song) =>
+                    $song['album'] === $t['album'] && $song['artist'] === $t['artist']);
+                $this->open($t['album'], array_keys($album));
+            },
+        ];
+        if ($this->location[0] === 'Play queue' && $id !== $this->current) {
+            $actions['Remove from queue'] = function () use ($id) {
+                $this->queue = array_values(array_diff($this->queue, [$id]));
+                $this->open('Play queue', null, false);
+            };
+        }
+        $weak = WeakReference::create($popup);
+        foreach ($actions as $title => $action) {
+            $options->append(button(label($title), function () use ($weak, $action) {
+                $weak->get()?->popdown();
+                $action();
+            }));
+        }
+        return $menu;
     }
 
     private ?Audio $audio = null;
+    private Transport $dock;
+    private Transport $full;
     private Gtk\Box $footer;
-    private Gtk\Label $clock;
-    private Gtk\Button $play;
-    private ?Gtk\Label $bigClock = null;
-    private ?Gtk\Button $bigPlay = null;
+    private Gtk\Adjustment $volume;
     private Adw\ToastOverlay $notices;
     private bool $repeat = false;
-    private int $volume = 65;
 
     private function setupAudio(): void
     {
         $this->notices = new Adw\ToastOverlay();
-        $this->notices->setChild($this->split);
+        $root = new Adw\ToolbarView();
+        $root->setContent($this->split);
+        $this->notices->setChild($root);
         $this->window->setContent($this->notices);
-        $this->footer = box(false, 14, 12);
-        $this->footer->setMarginStart(22);
-        $this->footer->setMarginEnd(22);
-        $this->view->addBottomBar($this->footer);
+
+        $this->volume = new Gtk\Adjustment(['upper' => 1, 'value' => 0.65,
+            'step-increment' => 0.05, 'page-increment' => 0.1]);
+        $this->volume->connect('value-changed', function ($range) {
+            $this->audio?->volume($range->getValue());
+            $this->update();
+        });
+        $this->dock = new Transport(false, $this->command(...), $this->volume, $this->compact);
+        $this->full = new Transport(true, $this->command(...), $this->volume, $this->compact);
+        $this->footer = box(true);
+        $this->footer->append(new Gtk\Separator());
+        $this->footer->append($this->dock);
+        $root->addBottomBar($this->footer);
         try {
             $this->audio = new Audio();
             $this->audio->watch(function ($ended, $error) {
-                if ($error) $this->notice($error);
+                if ($error) {
+                    $this->notice($error);
+                    $this->refresh();
+                    return;
+                }
                 if ($ended) {
                     if ($this->repeat) $this->start();
                     else $this->move(1, false);
@@ -301,7 +380,7 @@ class Player
         $index = array_search($this->current, $this->queue) + $delta;
         $count = count($this->queue);
         if (!$wrap && $index >= $count) {
-            $this->update();
+            $this->refresh();
             return;
         }
         $this->current = $this->queue[($index + $count) % $count];
@@ -315,115 +394,36 @@ class Player
         $this->start();
     }
 
-    private function transport(bool $large): Gtk\Box
+    private function command(string $action, float|bool $value = false): void
     {
-        $row = box(false, $large ? 14 : 4);
-        $row->setValign(Gtk\Align::CENTER);
-        if ($large) $row->append(icon('media-seek-backward', 'Back 10 seconds', fn() => $this->audio?->seek(-10)));
-        $row->append(icon('media-skip-backward', 'Previous song', fn() => $this->move(-1)));
-        $play = icon('media-playback-start', 'Play or pause', fn() => $this->toggle());
-        $play->removeCssClass('flat');
-        $play->addCssClass('suggested-action');
-        $play->addCssClass('circular');
-        $play->setSizeRequest($large ? 60 : 44, $large ? 60 : 44);
-        if ($large) $this->bigPlay = $play;
-        else $this->play = $play;
-        $row->append($play);
-        $row->append(icon('media-skip-forward', 'Next song', fn() => $this->move(1)));
-        if ($large) $row->append(icon('media-seek-forward', 'Forward 10 seconds', fn() => $this->audio?->seek(10)));
-        return $row;
+        match ($action) {
+            'previous' => $this->move(-1),
+            'next' => $this->move(1),
+            'toggle' => $this->toggle(),
+            'rewind' => $this->audio?->seek(-10),
+            'forward' => $this->audio?->seek(10),
+            'seek' => $this->audio?->seek($this->audio->length * $value - $this->audio->elapsed),
+            'repeat' => $this->repeat = $value,
+            'queue' => $this->open('Play queue'),
+            'details' => $this->open('Now playing'),
+        };
+        $this->update();
     }
 
     private function refresh(): void
     {
+        $this->dock->track($this->tracks[$this->current]);
+        $this->full->track($this->tracks[$this->current]);
         foreach ($this->indicators as $id => $image) {
-            $image->setFromIconName($this->current === $id && $this->audio?->loaded()
-                ? 'audio-volume-high-symbolic' : 'media-playback-start-symbolic');
+            $image->setVisible($this->current === $id && $this->audio?->loaded());
         }
-        while ($child = $this->footer->getFirstChild()) $this->footer->remove($child);
-        $t = $this->tracks[$this->current];
-        $info = box(false, 12);
-        $info->append(cover($t['cover'], 52));
-        $titles = box(true, 2);
-        $titles->setValign(Gtk\Align::CENTER);
-        $titles->append(label($t['title'], 'heading'));
-        $titles->append(label($t['artist'], 'dim-label'));
-        $info->append($titles);
-        $details = button($info, fn() => $this->open('Now playing'));
-        $details->setHexpand(true);
-        $details->setTooltipText('Now playing');
-        $this->footer->append($details);
-        $this->footer->append($this->transport(false));
-        $this->clock = label('', 'dim-label');
-        $this->clock->addCssClass('numeric');
-        $this->clock->setHexpand(true);
-        $this->clock->setXalign(1);
-        $this->footer->append($this->clock);
-        $this->footer->append(icon('view-list', 'Play queue', fn() => $this->open('Play queue')));
-        if (in_array($this->location[0] ?? '', ['Now playing', 'Play queue'], true)) {
-            $this->open($this->location[0], null, false);
-        }
+        if (($this->location[0] ?? '') === 'Play queue') $this->open('Play queue', null, false);
         $this->update();
     }
 
     private function update(): void
     {
-        $format = fn($v) => sprintf('%d:%02d', intdiv((int) $v, 60), (int) $v % 60);
-        $time = $format($this->audio?->elapsed ?? 0).'  /  '.($this->audio?->length ? $format($this->audio->length) : '–:––');
-        if ($this->clock->getText() !== $time) $this->clock->setText($time);
-        $this->bigClock?->setText($time);
-        if ($this->timeline) {
-            $progress = $this->audio?->length ? $this->audio->elapsed / $this->audio->length : 0;
-            $n = max(0, min(36, (int) round(36 * $progress)));
-            $this->timeline->setMarkup('<span foreground="#3984e6">'.str_repeat('━', $n).'●</span>'
-                .'<span alpha="24%">'.str_repeat('━', 36 - $n).'</span>');
-        }
-        $symbol = $this->audio?->playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
-        if ($this->play->icon_name !== $symbol) $this->play->setIconName($symbol);
-        if ($this->bigPlay && $this->bigPlay->icon_name !== $symbol) $this->bigPlay->setIconName($symbol);
-    }
-
-    private function now(Gtk\Box $body): void
-    {
-        $center = box(true, 10);
-        $center->setHalign(Gtk\Align::CENTER);
-        $t = $this->tracks[$this->current];
-        $center->append(cover($t['cover'], 298));
-        $title = label($t['title'], 'title-2');
-        $title->setXalign(0.5);
-        $center->append($title);
-        $artist = label($t['artist'].'   ·   '.$t['album'], 'dim-label');
-        $artist->setXalign(0.5);
-        $center->append($artist);
-        $this->timeline = label('');
-        $this->timeline->setXalign(0.5);
-        $center->append($this->timeline);
-        $this->bigClock = label('', 'caption');
-        $this->bigClock->setXalign(0.5);
-        $center->append($this->bigClock);
-        $controls = $this->transport(true);
-        $controls->setHalign(Gtk\Align::CENTER);
-        $center->append($controls);
-        $options = box(false, 8);
-        $options->setHalign(Gtk\Align::CENTER);
-        $options->append(icon('audio-volume-low', 'Quieter', fn() => $this->changeVolume(-5)));
-        $options->append(label($this->volume.'%'));
-        $options->append(icon('audio-volume-high', 'Louder', fn() => $this->changeVolume(5)));
-        $repeat = icon('media-playlist-repeat', 'Repeat track', function () {
-            $this->repeat = !$this->repeat;
-            $this->open('Now playing', null, false);
-        });
-        if ($this->repeat) $repeat->addCssClass('accent');
-        $options->append($repeat);
-        $center->append($options);
-        $body->append($center);
-        $this->update();
-    }
-
-    private function changeVolume(int $delta): void
-    {
-        $this->volume = max(0, min(100, $this->volume + $delta));
-        $this->audio?->volume($this->volume / 100);
-        $this->open('Now playing', null, false);
+        $this->dock->sync($this->audio, $this->repeat, $this->volume->getValue());
+        $this->full->sync($this->audio, $this->repeat, $this->volume->getValue());
     }
 }

@@ -6,7 +6,7 @@ A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a loca
 
 ## Run
 
-On Linux, use PHP CLI 8.1 or later and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) built with libadwaita 1.5 or later. The interface needs the Adwaita bindings from the `feature/adw-1-4-1-6` branch, available at commit `593495d`. For audio, enable PHP FFI for the CLI and install GStreamer 1.0 with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
+On Linux, use PHP CLI 8.1 or later and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) 0.2.0 or later built with libadwaita 1.5 or later. You can build the extension from the [main branch](https://github.com/ChernegaSergiy/php-gtk4/tree/main). For audio, enable PHP FFI for the CLI and install GStreamer 1.0 with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
 
 From the Cadence directory, run the demo or pass a music directory.
 
@@ -31,8 +31,8 @@ If you need to build the bindings, install PHP development tools, a C compiler, 
 ## Listening
 
 - Open an album or artist to play all tracks, shuffle the selection or start with a particular song.
-- Click the cover in the bottom bar to open **Now playing**. Use the seek buttons to move ten seconds, adjust volume or repeat the current track.
-- Use **+** to play a song next. Open **Play queue** to remove upcoming tracks with **−**.
+- Click the cover in the bottom bar to open **Now playing**. Drag the position slider to seek or use the ten-second skip buttons. Open the speaker menu for volume and toggle repeat to loop the current track.
+- Open the three-dot menu on a song to play it next or view its album. In **Play queue**, the same menu also removes queued tracks.
 - Star songs to add them to **Favorites**. The two sample playlists split the collection into alternating tracks.
 - Use the magnifying glass to search titles, albums and artists. The information button opens the native **About Cadence** dialog.
 
@@ -42,10 +42,22 @@ If you need to build the bindings, install PHP development tools, a C compiler, 
 | **Play queue** | **Search** |
 | ![Queue with track removal controls](docs/screenshots/queue.png) | ![Artist search results](docs/screenshots/search.png) |
 
+### Compact windows
+
+At 800 pixels wide or less the sidebar becomes an overlay. The transport stays centered, with the cover acting as a shortcut to the full player. A loading indicator occupies the same space as the seek slider until the track duration is known.
+
+<img src="docs/screenshots/compact.png" width="340" alt="Compact album browser with the playback controls centered">
+
 ## Local files and scope
 
 Cadence scans MP3, FLAC, M4A, Ogg, Opus and WAV files recursively. Organize files as `Artist/Album/Track.ext` for the best labels. This prototype derives titles from file names and assigns artwork from its bundled illustrations. It does not read embedded metadata. Favorites and the queue last for the current session. Demo audio is generated on first play and cached in `.cache/`. Music files stay untouched.
 
 The library remains browsable without the audio backend. Run `php tests/library.php` to check music discovery and artwork without a graphical session.
+
+The playback control checks require PHP CLI with PCNTL and a display or Xvfb. They simulate audio state without an audio device. If the window fails to complete the layout transitions within 10 seconds, SIGALRM stops the test with a nonzero exit status.
+
+```sh
+xvfb-run -a php -d extension="../php-gtk4/modules/gtk4.so" tests/transport.php
+```
 
 ![About Cadence](docs/screenshots/about.png)
