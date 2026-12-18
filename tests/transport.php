@@ -26,6 +26,40 @@ function controls(Gtk\Widget $parent): array
     return $result;
 }
 
+function checkCompactLayout(Transport $transport, Adw\Breakpoint $compact, Gtk\Image $art, Gtk\ToggleButton $repeat): void
+{
+    $metadata = $art->getNextSibling();
+    check($metadata instanceof Gtk\Box, 'Missing track metadata');
+    $app = new Adw\Application(null, Gio\ApplicationFlags::NON_UNIQUE);
+    $wide = new Adw\Breakpoint('min-width: 801px');
+    $expected = [$wide, $compact, $wide];
+    $app->connect('activate', function ($app) use ($transport, $compact, $metadata, $repeat, $wide, &$expected) {
+        $window = new Adw\ApplicationWindow($app);
+        $window->setSizeRequest(960, 200);
+        $window->setContent($transport);
+        // Observe the first wide allocation before requesting a narrower window.
+        $window->addBreakpoint($wide);
+        $window->addBreakpoint($compact);
+        $window->connect('notify::current-breakpoint', function ($window) use (&$expected, $wide, $metadata, $repeat, $app) {
+            $active = array_shift($expected);
+            check($window->current_breakpoint === $active, 'Unexpected breakpoint transition');
+            $visible = $active === $wide;
+            check($metadata->getVisible() === $visible, 'Incorrect metadata visibility');
+            check($repeat->getVisible() === $visible, 'Incorrect repeat button visibility');
+            if (!$expected) {
+                $app->quit();
+                return;
+            }
+            $window->setSizeRequest($visible ? 380 : 960, 200);
+            $window->setDefaultSize($visible ? 600 : 960, 300);
+        });
+        $window->setDefaultSize(960, 300);
+        $window->present();
+    });
+    $app->run();
+    check(!$expected, 'Incomplete breakpoint transitions');
+}
+
 if (!Adw\init()) exit("Run with a display or Xvfb\n");
 foreach ([false, true] as $large) {
     $actions = [];
@@ -57,5 +91,8 @@ foreach ([false, true] as $large) {
     check(in_array($play, controls($transport), true), 'Play button was rebuilt');
     $slider->setValue(0.5);
     check($actions === [['seek', 0.5]], 'Expected one user seek');
+    if (!$large) {
+        checkCompactLayout($transport, $bp, $art, $find(Gtk\ToggleButton::class));
+    }
 }
 echo "Transport checks passed\n";
