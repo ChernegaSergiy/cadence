@@ -1,5 +1,6 @@
 <?php
-require __DIR__ . "/src/audio.php";
+require __DIR__ . '/src/audio.php';
+require __DIR__ . '/src/Transport.php';
 require __DIR__ . '/src/library.php';
 require __DIR__ . '/src/Player.php';
 require __DIR__ . '/src/ui.php';

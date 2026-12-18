@@ -1,0 +1,195 @@
+<?php
+
+/** A persistent controller. Updating a track only changes values, never the layout. */
+final class Transport extends Gtk\Box
+{
+    private Gtk\Label $title;
+    private Gtk\Label $artist;
+    private Gtk\Label $elapsed;
+    private Gtk\Label $duration;
+    private Gtk\Button $play;
+    private Gtk\Scale $position;
+    private Gtk\ProgressBar $loading;
+    private Gtk\ToggleButton $repeat;
+    private Gtk\MenuButton $volume;
+    private Gtk\Image|Gtk\Picture $art;
+    private bool $syncing = false;
+    private ?int $cover = null;
+
+    public function __construct(
+        private bool $large,
+        private Closure $command,
+        Gtk\Adjustment $volume,
+        Adw\Breakpoint $compact
+    ) {
+        parent::__construct(Gtk\Orientation::VERTICAL, $large ? 18 : 0);
+        $this->setMarginStart($large ? 0 : 16);
+        $this->setMarginEnd($large ? 0 : 16);
+        $this->setMarginTop($large ? 12 : 6);
+        $this->setMarginBottom($large ? 12 : 4);
+
+        $this->title = label('', $large ? 'title-2' : 'heading');
+        $this->artist = label('', 'dim-label');
+        $this->art = cover(0, $large ? 290 : 46);
+        $metadata = box(true, 3);
+        $metadata->setValign(Gtk\Align::CENTER);
+        foreach ([$this->title, $this->artist] as $line) {
+            $line->setXalign($large ? 0.5 : 0);
+            $line->max_width_chars = $large ? 32 : 22;
+            $line->single_line_mode = true;
+            $line->addCssClass('numeric');
+            $metadata->append($line);
+        }
+
+        $buttons = box(false, $large ? 14 : 6);
+        $buttons->setValign(Gtk\Align::CENTER);
+        if ($large) $buttons->append($this->control('media-seek-backward', 'Rewind 10 seconds', 'rewind'));
+        $buttons->append($this->control('media-skip-backward', 'Previous song', 'previous'));
+        $this->play = $this->control('media-playback-start', 'Play or pause', 'toggle');
+        $this->play->removeCssClass('flat');
+        $this->play->addCssClass('circular');
+        $this->play->setSizeRequest($large ? 56 : 42, $large ? 56 : 42);
+        $buttons->append($this->play);
+        $buttons->append($this->control('media-skip-forward', 'Next song', 'next'));
+        if ($large) $buttons->append($this->control('media-seek-forward', 'Forward 10 seconds', 'forward'));
+
+        $this->repeat = new Gtk\ToggleButton();
+        $this->repeat->setIconName('media-playlist-repeat-symbolic');
+        $this->repeat->setTooltipText('Repeat song');
+        $this->repeat->addCssClass('flat');
+        $this->repeat->connect('clicked', fn($button) => $command('repeat', $button->getActive()));
+        $this->volume = $this->volumeMenu($volume);
+        $extras = box(false, 4);
+        $extras->setValign(Gtk\Align::CENTER);
+        $extras->append($this->repeat);
+        $extras->append($this->volume);
+        $extras->append($this->control('view-list', 'Play queue', 'queue'));
+
+        $timeline = $this->timeline();
+        if ($large) {
+            $this->setValign(Gtk\Align::CENTER);
+            $buttons->setHalign(Gtk\Align::CENTER);
+            $extras->setHalign(Gtk\Align::CENTER);
+            $this->append($this->art);
+            $this->append($metadata);
+            $this->append($timeline);
+            $this->append($buttons);
+            $this->append($extras);
+        } else {
+            $info = box(false, 12);
+            $info->append($this->art);
+            $info->append($metadata);
+            $details = button($info, fn() => $command('details'));
+            $details->setTooltipText('Now playing');
+            $center = new Gtk\CenterBox();
+            $center->setStartWidget($details);
+            $center->setCenterWidget($buttons);
+            $center->setEndWidget($extras);
+            $this->append($center);
+            $this->append($timeline);
+            $compact->addSetter($metadata, 'visible', false);
+            $compact->addSetter($this->repeat, 'visible', false);
+        }
+    }
+
+    private function control(string $symbol, string $hint, string $action): Gtk\Button
+    {
+        return icon($symbol, $hint, fn() => ($this->command)($action));
+    }
+
+    private function volumeMenu(Gtk\Adjustment $volume): Gtk\MenuButton
+    {
+        $scale = new Gtk\Scale(['adjustment' => $volume]);
+        $scale->setDrawValue(false);
+        $scale->setTooltipText('Volume');
+        $scale->setSizeRequest(180, -1);
+        $popup = new Gtk\Popover();
+        $popup->setChild($scale);
+        $button = new Gtk\MenuButton();
+        $button->setTooltipText('Volume');
+        $button->setPopover($popup);
+        $button->addCssClass('flat');
+        $button->setIconName('audio-volume-high-symbolic');
+        return $button;
+    }
+
+    private function timeline(): Gtk\Grid
+    {
+        $grid = new Gtk\Grid();
+        $grid->setColumnSpacing(6);
+        $this->elapsed = label('0:00', 'caption');
+        $this->duration = label('–:––', 'caption');
+        foreach ([$this->elapsed, $this->duration] as $label) {
+            $label->width_chars = 8;
+            $label->max_width_chars = 8;
+            $label->addCssClass('dim-label');
+            $label->addCssClass('numeric');
+            $label->setXalign(0.5);
+        }
+        $grid->attach($this->elapsed, 0, 0);
+        $this->position = new Gtk\Scale(['adjustment' => new Gtk\Adjustment([
+            'upper' => 1, 'step-increment' => 0.01, 'page-increment' => 0.1,
+        ])]);
+        $this->position->setDrawValue(false);
+        $this->position->setTooltipText('Seek');
+        $this->position->setHexpand(true);
+        $this->position->setSizeRequest(60, 34);
+        $this->position->connect('value-changed', function ($scale) {
+            if (!$this->syncing) ($this->command)('seek', $scale->getValue());
+        });
+        $this->loading = new Gtk\ProgressBar();
+        $this->loading->setVexpand(false);
+        $this->loading->setValign(Gtk\Align::CENTER);
+        $this->loading->setVisible(false);
+        $this->loading->setHexpand(true);
+        $slot = box(false);
+        $slot->setSizeRequest(60, 34);
+        $slot->setValign(Gtk\Align::CENTER);
+        $slot->append($this->position);
+        $slot->append($this->loading);
+        $grid->attach($slot, 1, 0);
+        $grid->attach($this->duration, 2, 0);
+        return $grid;
+    }
+
+    public function track(array $track): void
+    {
+        $this->title->setText($track['title']);
+        $this->artist->setText($track['artist'].($this->large ? ' · '.$track['album'] : ''));
+        if ($this->cover !== $track['cover']) {
+            $this->cover = $track['cover'];
+            $path = __DIR__.'/../art/'.$this->cover.'.svg';
+            if ($this->art instanceof Gtk\Image) $this->art->file = $path;
+            else $this->art->setFilename($path);
+        }
+    }
+
+    private static function clock(float $seconds): string
+    {
+        $s = max(0, (int) $seconds);
+        return $s >= 3600 ? sprintf('%d:%02d:%02d', intdiv($s, 3600), intdiv($s, 60) % 60, $s % 60)
+            : sprintf('%d:%02d', intdiv($s, 60), $s % 60);
+    }
+
+    public function sync(?Audio $audio, bool $repeat, float $volume): void
+    {
+        $length = $audio?->length ?? 0;
+        $elapsed = $audio?->elapsed ?? 0;
+        $waiting = $audio?->loaded() && $length <= 0;
+        $this->elapsed->setText(self::clock($elapsed));
+        $this->duration->setText($length > 0 ? self::clock($length) : '–:––');
+        $this->position->setVisible(!$waiting);
+        $this->position->setSensitive($length > 0);
+        $this->loading->setVisible($waiting);
+        if ($waiting) $this->loading->pulse();
+        $this->syncing = true;
+        $this->position->setValue($length > 0 ? min(1, $elapsed / $length) : 0);
+        $this->syncing = false;
+        $this->repeat->setActive($repeat);
+        $symbol = $audio?->playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
+        if ($this->play->icon_name !== $symbol) $this->play->setIconName($symbol);
+        $level = $volume <= 0 ? 'muted' : ($volume < 0.4 ? 'low' : ($volume < 0.7 ? 'medium' : 'high'));
+        $icon = 'audio-volume-'.$level.'-symbolic';
+        if ($this->volume->icon_name !== $icon) $this->volume->setIconName($icon);
+    }
+}
