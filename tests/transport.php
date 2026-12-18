@@ -60,7 +60,11 @@ function checkCompactLayout(Transport $transport, Adw\Breakpoint $compact, Gtk\I
     check(!$expected, 'Incomplete breakpoint transitions');
 }
 
-if (!Adw\init()) exit("Run with a display or Xvfb\n");
+if (!Adw\init()) {
+    fwrite(STDERR, "Run with a display or Xvfb\n");
+    exit(1);
+}
+
 foreach ([false, true] as $large) {
     $actions = [];
     $audio = new Audio();
