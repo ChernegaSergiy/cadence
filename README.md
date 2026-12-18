@@ -4,6 +4,14 @@ A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a loca
 
 ![The album library with the player dock](docs/screenshots/albums.png)
 
+## Features
+
+- **Local Library**: Browse albums, artists and songs from a folder and its subfolders.
+- **Search**: Find tracks by title, artist or album as you type.
+- **Playback**: Shuffle an album, repeat a track or skip ten seconds in either direction.
+- **Queue and Favorites**: Pick what plays next, remove upcoming tracks and star songs for the current session.
+- **Adaptive Layout**: Keep playback controls within reach as the sidebar folds into an overlay on narrow windows.
+
 ## Run
 
 On Linux, use PHP CLI 8.1 or later and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) 0.2.0 or later built with libadwaita 1.5 or later. You can build the extension from the [main branch](https://github.com/ChernegaSergiy/php-gtk4/tree/main). For audio, enable PHP FFI for the CLI and install GStreamer 1.0 with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
@@ -61,3 +69,19 @@ xvfb-run -a php -d extension="../php-gtk4/modules/gtk4.so" tests/transport.php
 ```
 
 ![About Cadence](docs/screenshots/about.png)
+
+## Contributing
+
+Contributions are welcome and appreciated! Here's how you can contribute:
+
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+Please make sure to update tests as appropriate and adhere to the existing coding style.
+
+## License
+
+This project is licensed under the CSSM Unlimited License v2.0 (CSSM-ULv2). See the [LICENSE](LICENSE) file for details.
