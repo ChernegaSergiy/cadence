@@ -39,20 +39,11 @@ function label(string $text, string $style = ''): Gtk\Label
     return $label;
 }
 
-function cover(int $index, int $size): Gtk\Widget
+function cover(int $index, int $size): Gtk\Image
 {
-    if ($size < 240) {
-        $image = new Gtk\Image();
-        $image->file = __DIR__ . "/../art/$index.svg";
-        $image->setPixelSize($size);
-        return $image;
-    }
-    $image = new Gtk\Picture();
-    $image->setCanShrink(true);
-    $image->setFilename(__DIR__ . "/../art/$index.svg");
-    $image->setSizeRequest($size, $size);
-    $image->setHalign(Gtk\Align::CENTER);
-    $image->setValign(Gtk\Align::CENTER);
+    $image = new Gtk\Image();
+    $image->file = __DIR__ . "/../art/$index.svg";
+    $image->setPixelSize($size);
     return $image;
 }
 

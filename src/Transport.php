@@ -12,7 +12,7 @@ final class Transport extends Gtk\Box
     private Gtk\ProgressBar $loading;
     private Gtk\ToggleButton $repeat;
     private Gtk\MenuButton $volume;
-    private Gtk\Image|Gtk\Picture $art;
+    private Gtk\Image $art;
     private bool $syncing = false;
     private ?int $cover = null;
 
@@ -159,9 +159,7 @@ final class Transport extends Gtk\Box
         $this->artist->setText($track['artist'].($this->large ? ' · '.$track['album'] : ''));
         if ($this->cover !== $track['cover']) {
             $this->cover = $track['cover'];
-            $path = __DIR__.'/../art/'.$this->cover.'.svg';
-            if ($this->art instanceof Gtk\Image) $this->art->file = $path;
-            else $this->art->setFilename($path);
+            $this->art->file = __DIR__.'/../art/'.$this->cover.'.svg';
         }
     }
 
