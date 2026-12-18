@@ -1,0 +1,31 @@
+<?php
+require __DIR__ . '/../src/library.php';
+
+function check(bool $condition, string $message): void
+{
+    if (!$condition) throw new RuntimeException($message);
+}
+
+$demo = library(null);
+check(count($demo) === 24, 'Expected 24 demo tracks');
+foreach ($demo as $song) {
+    check(is_file(__DIR__ . '/../art/' . $song['cover'] . '.svg'), 'Missing cover');
+}
+
+$root = sys_get_temp_dir().'/cadence-'.bin2hex(random_bytes(8));
+$album = $root.'/Тріо/First Light';
+mkdir($album, 0700, true);
+$files = ['10 Song.flac', '2 Song.WAV', 'notes.txt'];
+try {
+    foreach ($files as $file) touch("$album/$file");
+    $music = library($root);
+    check(array_column($music, 'title') === ['2 Song', '10 Song'], 'File type filtering or ordering failed');
+    check($music[0]['artist'] === 'Тріо' && $music[0]['album'] === 'First Light', 'Wrong folder metadata');
+    check(library($album)[0]['artist'] === 'Local music', 'Flat folder fallback failed');
+    echo "Library checks passed\n";
+} finally {
+    foreach ($files as $file) unlink("$album/$file");
+    rmdir($album);
+    rmdir(dirname($album));
+    rmdir($root);
+}
