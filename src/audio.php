@@ -71,13 +71,13 @@ final class Audio
         $this->callback = function () use ($tick) {
             try {
                 $ended = false;
-                if ($this->pipeline && $this->playing) {
+                if ($this->pipeline && ($this->playing || !$this->length)) {
                     $out = FFI::new('int64_t');
                     // GST_FORMAT_TIME uses nanoseconds. Poll on the GTK main thread.
                     if ($this->gst->gst_element_query_position($this->pipeline, 3, FFI::addr($out))) {
                         $this->elapsed = $out->cdata / 1e9;
                     }
-                    if ($this->gst->gst_element_query_duration($this->pipeline, 3, FFI::addr($out))) {
+                    if ($this->gst->gst_element_query_duration($this->pipeline, 3, FFI::addr($out)) && $out->cdata > 0) {
                         $this->length = $out->cdata / 1e9;
                     }
                     $msg = $this->gst->gst_bus_pop_filtered($this->bus, 3); // EOS | ERROR

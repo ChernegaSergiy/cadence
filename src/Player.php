@@ -107,7 +107,6 @@ class Player
         if ($name === 'Now playing' && $ids === null) {
             $clamp->setMaximumSize(510);
             $clamp->tightening_threshold = 460;
-            $this->heading->setTitle('Now playing');
             $body->append($this->full);
         } elseif ($ids !== null) {
             $t = $this->tracks[$ids[0]];
@@ -321,7 +320,11 @@ class Player
         try {
             $this->audio = new Audio();
             $this->audio->watch(function ($ended, $error) {
-                if ($error) $this->notice($error);
+                if ($error) {
+                    $this->notice($error);
+                    $this->refresh();
+                    return;
+                }
                 if ($ended) {
                     if ($this->repeat) $this->start();
                     else $this->move(1, false);
@@ -377,7 +380,7 @@ class Player
         $index = array_search($this->current, $this->queue) + $delta;
         $count = count($this->queue);
         if (!$wrap && $index >= $count) {
-            $this->update();
+            $this->refresh();
             return;
         }
         $this->current = $this->queue[($index + $count) % $count];

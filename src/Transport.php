@@ -37,7 +37,6 @@ final class Transport extends Gtk\Box
             $line->setXalign($large ? 0.5 : 0);
             $line->max_width_chars = $large ? 32 : 22;
             $line->single_line_mode = true;
-            $line->addCssClass('numeric');
             $metadata->append($line);
         }
 
@@ -138,6 +137,8 @@ final class Transport extends Gtk\Box
             if (!$this->syncing) ($this->command)('seek', $scale->getValue());
         });
         $this->loading = new Gtk\ProgressBar();
+        $this->loading->setMarginStart(12);
+        $this->loading->setMarginEnd(12);
         $this->loading->setVexpand(false);
         $this->loading->setValign(Gtk\Align::CENTER);
         $this->loading->setVisible(false);
@@ -176,8 +177,10 @@ final class Transport extends Gtk\Box
         $length = $audio?->length ?? 0;
         $elapsed = $audio?->elapsed ?? 0;
         $waiting = $audio?->loaded() && $length <= 0;
-        $this->elapsed->setText(self::clock($elapsed));
-        $this->duration->setText($length > 0 ? self::clock($length) : '–:––');
+        $current = self::clock($elapsed);
+        $total = $length > 0 ? self::clock($length) : '–:––';
+        if ($this->elapsed->getText() !== $current) $this->elapsed->setText($current);
+        if ($this->duration->getText() !== $total) $this->duration->setText($total);
         $this->position->setVisible(!$waiting);
         $this->position->setSensitive($length > 0);
         $this->loading->setVisible($waiting);
