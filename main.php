@@ -17,6 +17,7 @@ if ($folder !== null && (!$folder || !is_dir($folder))) exit("Choose a music dir
 $tracks = library($folder);
 if (!$tracks) exit("No audio files found.\n");
 $app = new Adw\Application('io.github.ChernegaSergiy.Cadence');
+$app->connect('startup', 'loadCoverStyles');
 $app->connect('activate', function ($app) use ($tracks) {
     $window = new Adw\ApplicationWindow($app);
     $window->setTitle('Cadence');
