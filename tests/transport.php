@@ -39,12 +39,16 @@ foreach ([false, true] as $large) {
     $transport->sync($audio, false, 0.5);
     $children = controls($transport);
     $find = fn($type) => current(array_filter($children, fn($widget) => $widget instanceof $type));
+    $art = $find(Gtk\Image::class);
+    $size = $large ? 290 : 46;
+    check($art instanceof Gtk\Image && $art->pixel_size === $size, 'Unexpected cover size');
     $loader = $find(Gtk\ProgressBar::class);
     $slider = current(array_filter($children, fn($w) => $w instanceof Gtk\Scale && $w->getAdjustment() !== $volume));
     check($loader->getVisible() && !$slider->getVisible(), 'Expected loading state');
     $play = current(array_filter($children, fn($w) => $w instanceof Gtk\Button && $w->icon_name === 'media-playback-pause-symbolic'));
     check($play instanceof Gtk\Button, 'Missing pause button');
     $transport->track(['title' => str_repeat('Long title ', 12), 'artist' => 'Trio', 'album' => 'Test', 'cover' => 1]);
+    check($art->pixel_size === $size, 'Changing tracks resized the cover');
     $audio->length = 7200;
     $audio->elapsed = 1800;
     $transport->sync($audio, false, 0.5);
