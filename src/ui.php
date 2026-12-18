@@ -19,3 +19,48 @@ function about(Adw\ApplicationWindow $window): void
     $dialog->setDeveloperName('Cadence contributors');
     $dialog->present($window);
 }
+
+function box(bool $vertical, int $spacing = 0, int $padding = 0): Gtk\Box
+{
+    $box = new Gtk\Box($vertical ? Gtk\Orientation::VERTICAL : Gtk\Orientation::HORIZONTAL, $spacing);
+    $box->setMarginStart($padding);
+    $box->setMarginEnd($padding);
+    $box->setMarginTop($padding);
+    $box->setMarginBottom($padding);
+    return $box;
+}
+
+function label(string $text, string $style = ''): Gtk\Label
+{
+    $label = new Gtk\Label($text);
+    $label->setXalign(0);
+    $label->ellipsize = 3; // PANGO_ELLIPSIZE_END
+    if ($style) $label->addCssClass($style);
+    return $label;
+}
+
+function cover(int $index, int $size): Gtk\Image
+{
+    $image = new Gtk\Image();
+    $image->file = __DIR__ . "/../art/$index.svg";
+    $image->setPixelSize($size);
+    return $image;
+}
+
+function button(Gtk\Widget $child, callable $action): Gtk\Button
+{
+    $button = new Gtk\Button();
+    $button->setChild($child);
+    $button->addCssClass('flat');
+    $button->connect('clicked', $action);
+    return $button;
+}
+
+function scroll(Gtk\Widget $child): Gtk\ScrolledWindow
+{
+    $scroll = new Gtk\ScrolledWindow();
+    $scroll->setChild($child);
+    $scroll->setPolicy(Gtk\PolicyType::NEVER, Gtk\PolicyType::AUTOMATIC);
+    $scroll->setVexpand(true);
+    return $scroll;
+}

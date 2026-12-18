@@ -1,20 +1,21 @@
 <?php
+require __DIR__ . '/src/library.php';
+require __DIR__ . '/src/Player.php';
 require __DIR__ . '/src/ui.php';
 
 if (!class_exists(Adw\AboutDialog::class)) {
     exit("Cadence requires php-gtk4 built with libadwaita 1.5 or later.\n");
 }
+$folder = isset($argv[1]) ? realpath($argv[1]) : null;
+if ($folder !== null && (!$folder || !is_dir($folder))) exit("Choose a music directory.\n");
+$tracks = library($folder);
+if (!$tracks) exit("No audio files found.\n");
 $app = new Adw\Application('io.github.ChernegaSergiy.Cadence');
-$app->connect('activate', function ($app) {
+$app->connect('activate', function ($app) use ($tracks) {
     $window = new Adw\ApplicationWindow($app);
     $window->setTitle('Cadence');
     $window->setDefaultSize(1120, 780);
-    $toolbar = new Adw\ToolbarView();
-    $header = new Adw\HeaderBar();
-    $header->packEnd(icon('help-about', 'About Cadence', fn() => about($window)));
-    $toolbar->addTopBar($header);
-    $toolbar->setContent(new Adw\StatusPage(['title' => 'Cadence', 'icon-name' => 'audio-x-generic-symbolic']));
-    $window->setContent($toolbar);
+    new Player($window, $tracks);
     $window->present();
 });
 exit($app->run());
