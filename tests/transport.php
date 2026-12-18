@@ -89,7 +89,7 @@ foreach ([false, true] as $large) {
     $art = $find(Gtk\Image::class);
     $size = $large ? 290 : 46;
     check($art instanceof Gtk\Image && $art->pixel_size === $size, 'Unexpected cover size');
-    check($art->hasCssClass('album-cover') && $art->overflow === 1, 'Cover must clip to its CSS corners');
+    check($art->hasCssClass('album-cover') && $art->overflow === Gtk\Overflow::HIDDEN, 'Cover must clip to its CSS corners');
     $loader = $find(Gtk\ProgressBar::class);
     $slider = current(array_filter($children, fn($w) => $w instanceof Gtk\Scale && $w->getAdjustment() !== $volume));
     check($loader->getVisible() && !$slider->getVisible(), 'Expected loading state');

@@ -41,23 +41,9 @@ function label(string $text, string $style = ''): Gtk\Label
 
 function loadCoverStyles(): void
 {
-    // php-gtk4 0.2 does not yet expose GtkCssProvider.
-    if (!class_exists(FFI::class)) return;
-    try {
-        $gtk = FFI::cdef(<<<'C'
-            void *gdk_display_get_default(void);
-            void *gtk_css_provider_new(void);
-            void gtk_css_provider_load_from_path(void *, const char *);
-            void gtk_style_context_add_provider_for_display(void *, void *, unsigned int);
-            void g_object_unref(void *);
-        C, 'libgtk-4.so.1');
-    } catch (FFI\Exception $error) {
-        return; // Keep the library browsable when FFI is disabled.
-    }
-    $provider = $gtk->gtk_css_provider_new();
-    $gtk->gtk_css_provider_load_from_path($provider, __DIR__.'/style.css');
-    $gtk->gtk_style_context_add_provider_for_display($gtk->gdk_display_get_default(), $provider, 600); // GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
-    $gtk->g_object_unref($provider);
+    $provider = new Gtk\CssProvider();
+    $provider->loadFromPath(__DIR__.'/style.css');
+    $provider->addToDisplay();
 }
 
 function cover(int $index, int $size): Gtk\Image
@@ -68,7 +54,7 @@ function cover(int $index, int $size): Gtk\Image
     $image->setHalign(Gtk\Align::CENTER);
     $image->setValign(Gtk\Align::CENTER);
     $image->addCssClass('album-cover');
-    $image->overflow = 1; // GTK_OVERFLOW_HIDDEN
+    $image->overflow = Gtk\Overflow::HIDDEN;
     return $image;
 }
 
