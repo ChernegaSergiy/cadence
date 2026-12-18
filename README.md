@@ -69,3 +69,7 @@ xvfb-run -a php -d extension="../php-gtk4/modules/gtk4.so" tests/transport.php
 ```
 
 ![About Cadence](docs/screenshots/about.png)
+
+## License
+
+This project is licensed under the CSSM Unlimited License v2.0 (CSSM-ULv2). See the [LICENSE](LICENSE) file for details.
