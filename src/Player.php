@@ -98,7 +98,7 @@ class Player
             $meta = box(true, 12);
             $meta->setValign(Gtk\Align::CENTER);
             $meta->append(label($name === $t['artist'] ? 'Artist collection' : $t['artist'], 'title-2'));
-            $meta->append(label(count($ids).' songs', 'dim-label'));
+            $meta->append(label($this->countLabel($ids, 'song'), 'dim-label'));
             $actions = box(false, 8);
             $play = new Gtk\Button('Play all');
             $play->addCssClass('suggested-action');
@@ -125,8 +125,9 @@ class Player
             $entry->connect('changed', function ($entry) use ($results) {
                 while ($child = $results->getFirstChild()) $results->remove($child);
                 $q = trim($entry->getText());
+                $find = function_exists('mb_stripos') ? 'mb_stripos' : 'stripos';
                 $matches = array_filter($this->tracks, fn($t) =>
-                    stripos($t['title'].' '.$t['artist'].' '.$t['album'], $q) !== false);
+                    $find($t['title'].' '.$t['artist'].' '.$t['album'], $q) !== false);
                 $this->songs($results, array_keys($matches));
             });
             $this->songs($results, array_keys($this->tracks));
@@ -137,7 +138,7 @@ class Player
                 $key = $name === 'Albums' ? $t['artist']."\n".$t['album'] : $t['artist'];
                 $groups[$key][] = $id;
             }
-            $body->append(label(count($groups).' '.strtolower($name).'   ·   '.count($this->tracks).' songs', 'dim-label'));
+            $body->append(label($this->countLabel($groups, $name === 'Albums' ? 'album' : 'artist').'   ·   '.$this->countLabel($this->tracks, 'song'), 'dim-label'));
             foreach (array_chunk($groups, 4) as $chunk) {
                 $line = box(false, 4);
                 $line->setHomogeneous(true);
@@ -150,7 +151,7 @@ class Player
                     $caption->setXalign(0.5);
                     $caption->setMarginTop(5);
                     $card->append($caption);
-                    $subtitle = label($name === 'Albums' ? $t['artist'] : count($group).' songs', 'dim-label');
+                    $subtitle = label($name === 'Albums' ? $t['artist'] : $this->countLabel($group, 'song'), 'dim-label');
                     $subtitle->setXalign(0.5);
                     $card->append($subtitle);
                     $line->append(button($card, fn() => $this->open($title, $group)));
@@ -168,6 +169,12 @@ class Player
             };
             $this->songs($body, $ids);
         }
+    }
+
+    private function countLabel(array $items, string $noun): string
+    {
+        $count = count($items);
+        return $count.' '.$noun.($count === 1 ? '' : 's');
     }
 
     private function songs(Gtk\Box $body, array $ids): void
