@@ -60,6 +60,8 @@ At 800 pixels wide or less the sidebar becomes an overlay. The transport stays c
 
 Cadence scans MP3, FLAC, M4A, Ogg, Opus and WAV files recursively. Organize files as `Artist/Album/Track.ext` for the best labels. This prototype derives titles from file names and assigns artwork from its bundled illustrations. It does not read embedded metadata. Favorites and the queue last for the current session. Demo audio is generated on first play and cached in `.cache/`. Music files stay untouched.
 
+The `.album-cover` rule in [style.css](src/style.css) sets the corner radius to 5.5% of the cover size.
+
 The library remains browsable without the audio backend. Run `php tests/library.php` to check music discovery and artwork without a graphical session.
 
 The playback control checks require PHP CLI with PCNTL and a display or Xvfb. They simulate audio state without an audio device. If the window fails to complete the layout transitions within 10 seconds, SIGALRM stops the test with a nonzero exit status.
