@@ -1,0 +1,51 @@
+# Cadence
+
+A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a local collection or try eight illustrated demo albums with 24 short, synthesized tracks.
+
+![The album library with the player dock](docs/screenshots/albums.png)
+
+## Run
+
+On Linux, use PHP CLI 8.1 or later and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) built with libadwaita 1.5 or later. The interface needs the Adwaita bindings from the `feature/adw-1-4-1-6` branch, available at commit `593495d`. For audio, enable PHP FFI for the CLI and install GStreamer 1.0 with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
+
+From the Cadence directory, run the demo or pass a music directory.
+
+```sh
+./cadence
+./cadence "$HOME/Music"
+```
+
+The launcher checks the PHP installation, a sibling checkout at `../php-gtk4/modules/gtk4.so` and a local build in `.local/gtk4.so`. To use a different build with the same PHP ABI, set `GTK4_SO`.
+
+```sh
+GTK4_SO=/path/to/modules/gtk4.so ./cadence
+```
+
+If you need to build the bindings, install PHP development tools, a C compiler, pkg-config, GTK 4.10+ and libadwaita 1.5+ development headers. From an existing sibling checkout at a compatible revision, run the following commands.
+
+```sh
+(cd ../php-gtk4 && phpize && ./configure --with-gtk4 && make -j4)
+./cadence
+```
+
+## Listening
+
+- Open an album or artist to play all tracks, shuffle the selection or start with a particular song.
+- Click the cover in the bottom bar to open **Now playing**. Use the seek buttons to move ten seconds, adjust volume or repeat the current track.
+- Use **+** to play a song next. Open **Play queue** to remove upcoming tracks with **−**.
+- Star songs to add them to **Favorites**. The two sample playlists split the collection into alternating tracks.
+- Use the magnifying glass to search titles, albums and artists. The information button opens the native **About Cadence** dialog.
+
+| Album | Now playing |
+| --- | --- |
+| ![Album detail with Play all and Shuffle](docs/screenshots/album.png) | ![Playback progress and controls](docs/screenshots/playing.png) |
+| **Play queue** | **Search** |
+| ![Queue with track removal controls](docs/screenshots/queue.png) | ![Artist search results](docs/screenshots/search.png) |
+
+## Local files and scope
+
+Cadence scans MP3, FLAC, M4A, Ogg, Opus and WAV files recursively. Organize files as `Artist/Album/Track.ext` for the best labels. This prototype derives titles from file names and assigns artwork from its bundled illustrations. It does not read embedded metadata. Favorites and the queue last for the current session. Demo audio is generated on first play and cached in `.cache/`. Music files stay untouched.
+
+The library remains browsable without the audio backend. Run `php tests/library.php` to check music discovery and artwork without a graphical session.
+
+![About Cadence](docs/screenshots/about.png)
