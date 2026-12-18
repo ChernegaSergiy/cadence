@@ -6,11 +6,11 @@ A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a loca
 
 ## Features
 
-- **Local library** — Browse albums, artists and songs from a folder and its subfolders.
-- **Search** — Find tracks by title, artist or album as you type.
-- **Playback** — Shuffle an album, repeat a track or skip ten seconds in either direction.
-- **Queue and favorites** — Pick what plays next, remove upcoming tracks and star songs for the current session.
-- **Adaptive layout** — Keep playback controls within reach as the sidebar folds into an overlay on narrow windows.
+- **Local Library**: Browse albums, artists and songs from a folder and its subfolders.
+- **Search**: Find tracks by title, artist or album as you type.
+- **Playback**: Shuffle an album, repeat a track or skip ten seconds in either direction.
+- **Queue and Favorites**: Pick what plays next, remove upcoming tracks and star songs for the current session.
+- **Adaptive Layout**: Keep playback controls within reach as the sidebar folds into an overlay on narrow windows.
 
 ## Run
 
