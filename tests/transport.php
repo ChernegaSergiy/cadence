@@ -56,7 +56,15 @@ function checkCompactLayout(Transport $transport, Adw\Breakpoint $compact, Gtk\I
         $window->setDefaultSize(960, 300);
         $window->present();
     });
-    $app->run();
+    // GLib may be idle in native code with no PHP callbacks to check a deadline.
+    // Keep SIGALRM's default action so a missing notification fails the test.
+    check(function_exists('pcntl_alarm'), 'The layout test requires PHP CLI with PCNTL');
+    pcntl_alarm(10);
+    try {
+        $app->run();
+    } finally {
+        pcntl_alarm(0);
+    }
     check(!$expected, 'Incomplete breakpoint transitions');
 }
 

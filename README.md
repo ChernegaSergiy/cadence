@@ -54,7 +54,7 @@ Cadence scans MP3, FLAC, M4A, Ogg, Opus and WAV files recursively. Organize file
 
 The library remains browsable without the audio backend. Run `php tests/library.php` to check music discovery and artwork without a graphical session.
 
-For the playback control checks, run the following command with a display or Xvfb. It uses simulated audio state and requires no audio device.
+The playback control checks require PHP CLI with PCNTL and a display or Xvfb. They simulate audio state without an audio device. If the window fails to complete the layout transitions within 10 seconds, SIGALRM stops the test with a nonzero exit status.
 
 ```sh
 xvfb-run -a php -d extension="../php-gtk4/modules/gtk4.so" tests/transport.php
