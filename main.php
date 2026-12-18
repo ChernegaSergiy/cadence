@@ -4,8 +4,8 @@ require __DIR__ . '/src/library.php';
 require __DIR__ . '/src/Player.php';
 require __DIR__ . '/src/ui.php';
 
-if (!class_exists(Adw\AboutDialog::class)) {
-    exit("Cadence requires php-gtk4 built with libadwaita 1.5 or later.\n");
+if (!class_exists(Adw\AboutDialog::class) || !class_exists(Adw\Breakpoint::class) || !method_exists(Gtk\ListBox::class, 'selectRow')) {
+    exit("Cadence requires php-gtk4 b92f209 or later built with libadwaita 1.5 or later.\n");
 }
 $folder = isset($argv[1]) ? realpath($argv[1]) : null;
 if ($folder !== null && (!$folder || !is_dir($folder))) exit("Choose a music directory.\n");

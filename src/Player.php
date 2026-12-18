@@ -6,6 +6,9 @@ class Player
     private array $indicators = [];
     private ?Gtk\Label $timeline = null;
     private array $tabs = [];
+    private Adw\WindowTitle $heading;
+    private Gtk\ListBox $sidebar;
+    private Adw\Breakpoint $compact;
     private array $history = [];
     private Gtk\Button $back;
     private array $favorites = [0, 4, 6, 12, 19];
@@ -24,7 +27,12 @@ class Player
         $bar->setTitleWidget(label('Cadence', 'heading'));
         $bar->setShowEndTitleButtons(false);
         $side->addTopBar($bar);
-        $list = box(true, 4, 12);
+        $list = $this->sidebar = new Gtk\ListBox();
+        $list->addCssClass('navigation-sidebar');
+        $list->connect('row-activated', function ($list, $selected) {
+            $name = array_search($selected, $this->tabs, true);
+            if ($name !== false) $this->open($name);
+        });
         $groups = [
             'Library' => ['Albums' => 'media-optical', 'Songs' => 'audio-x-generic', 'Artists' => 'avatar-default'],
             'Collection' => ['Now playing' => 'media-playback-start', 'Favorites' => 'starred', 'Play queue' => 'view-list'],
@@ -36,12 +44,17 @@ class Player
             $heading->setMarginStart(12);
             $heading->setMarginTop(18);
             $heading->setMarginBottom(5);
-            $list->append($heading);
+            $section = new Gtk\ListBoxRow();
+            $section->selectable = false;
+            $section->setActivatable(false);
+            $section->setChild($heading);
+            $list->append($section);
             foreach ($items as $name => $symbol) {
-                $row = box(false, 13, 6);
+                $row = box(false, 12, 5);
                 $row->append(new Gtk\Image($symbol . '-symbolic'));
                 $row->append(label($name));
-                $tab = button($row, fn() => $this->open($name));
+                $tab = new Gtk\ListBoxRow();
+                $tab->setChild($row);
                 $list->append($this->tabs[$name] = $tab);
             }
         }
@@ -49,7 +62,8 @@ class Player
         $this->split->setSidebar($side);
         $this->view = new Adw\ToolbarView();
         $header = new Adw\HeaderBar();
-        $header->setTitleWidget(new Gtk\Label(''));
+        $this->heading = new Adw\WindowTitle();
+        $header->setTitleWidget($this->heading);
         $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn() =>
             $this->split->setShowSidebar(!$this->split->getShowSidebar())));
         $header->packStart($this->back = icon('go-previous', 'Back', function () {
@@ -59,7 +73,11 @@ class Player
         $header->packEnd(icon('system-search', 'Search', fn() => $this->open('Search')));
         $this->view->addTopBar($header);
         $this->split->setContent($this->view);
+        $window->setSizeRequest(380, 440);
+        $this->compact = new Adw\Breakpoint('max-width: 800px');
+        $this->compact->addSetter($this->split, 'collapsed', true);
         $this->setupAudio();
+        $window->addBreakpoint($this->compact);
         $this->open('Albums');
     }
 
@@ -73,32 +91,30 @@ class Player
         }
         $this->location = [$name, $ids];
         $this->back->setSensitive((bool)$this->history);
-        foreach ($this->tabs as $title => $tab) {
-            $tab->removeCssClass('suggested-action');
-            $tab->addCssClass('flat');
-            if ($title === $name) {
-                $tab->removeCssClass('flat');
-                $tab->addCssClass('suggested-action');
-            }
-        }
+        $this->sidebar->selectRow($this->tabs[$name] ?? null);
+        if ($this->split->getCollapsed()) $this->split->setShowSidebar(false);
+        $this->heading->setTitle($name);
+        $this->heading->setSubtitle('');
         $this->timeline = null;
         $this->indicators = [];
         $body = box(true, 12, 24);
-        $body->setMarginTop(4);
-        $body->append(label($name, 'title-1'));
-        $this->view->setContent(scroll($body));
+        $body->setMarginTop(12);
+        $clamp = new Adw\Clamp();
+        $clamp->setMaximumSize(1040);
+        $clamp->tightening_threshold = 960;
+        $clamp->setChild($body);
+        $this->view->setContent(scroll($clamp));
         $this->bigClock = $this->bigPlay = null;
         $this->footer->setVisible($name !== 'Now playing' || $ids !== null);
         if ($name === 'Now playing' && $ids === null) {
             $this->now($body);
         } elseif ($ids !== null) {
             $t = $this->tracks[$ids[0]];
-            $summary = box(false, 24, 8);
+            $summary = box(true, 12, 8);
             $summary->append(cover($t['cover'], 184));
             $meta = box(true, 12);
-            $meta->setValign(Gtk\Align::CENTER);
-            $meta->append(label($name === $t['artist'] ? 'Artist collection' : $t['artist'], 'title-2'));
-            $meta->append(label($this->countLabel($ids, 'song'), 'dim-label'));
+            $meta->setHalign(Gtk\Align::CENTER);
+            $this->heading->setSubtitle(($name === $t['artist'] ? 'Artist collection' : $t['artist']).' · '.$this->countLabel($ids, 'song'));
             $actions = box(false, 8);
             $play = new Gtk\Button('Play all');
             $play->addCssClass('suggested-action');
@@ -117,12 +133,12 @@ class Player
             $body->append($summary);
             $this->songs($body, $ids);
         } elseif ($name === 'Search') {
-            $entry = new Gtk\Entry();
-            $entry->setPlaceholderText('Songs, artists or albums');
+            $entry = new Gtk\SearchEntry();
+            $entry->placeholder_text = 'Songs, artists or albums';
             $body->append($entry);
             $results = box(true);
             $body->append($results);
-            $entry->connect('changed', function ($entry) use ($results) {
+            $entry->connect('search-changed', function ($entry) use ($results) {
                 while ($child = $results->getFirstChild()) $results->remove($child);
                 $q = trim($entry->getText());
                 $find = function_exists('mb_stripos') ? 'mb_stripos' : 'stripos';
@@ -138,26 +154,29 @@ class Player
                 $key = $name === 'Albums' ? $t['artist']."\n".$t['album'] : $t['artist'];
                 $groups[$key][] = $id;
             }
-            $body->append(label($this->countLabel($groups, $name === 'Albums' ? 'album' : 'artist').'   ·   '.$this->countLabel($this->tracks, 'song'), 'dim-label'));
-            foreach (array_chunk($groups, 4) as $chunk) {
-                $line = box(false, 4);
-                $line->setHomogeneous(true);
-                foreach ($chunk as $group) {
-                    $t = $this->tracks[$group[0]];
-                    $title = $name === 'Albums' ? $t['album'] : $t['artist'];
-                    $card = box(true, 4);
-                    $card->append(cover($t['cover'], 164));
-                    $caption = label($title, 'heading');
-                    $caption->setXalign(0.5);
-                    $caption->setMarginTop(5);
-                    $card->append($caption);
-                    $subtitle = label($name === 'Albums' ? $t['artist'] : $this->countLabel($group, 'song'), 'dim-label');
-                    $subtitle->setXalign(0.5);
-                    $card->append($subtitle);
-                    $line->append(button($card, fn() => $this->open($title, $group)));
-                }
-                for ($i = count($chunk); $i < 4; $i++) $line->append(box(true));
-                $body->append($line);
+            $this->heading->setSubtitle($this->countLabel($groups, $name === 'Albums' ? 'album' : 'artist')
+                .' · '.$this->countLabel($this->tracks, 'song'));
+            $flow = new Gtk\FlowBox();
+            $flow->setSelectionMode(Gtk\SelectionMode::NONE);
+            $flow->setHomogeneous(true);
+            $flow->setMinChildrenPerLine(1);
+            $flow->setMaxChildrenPerLine(5);
+            $flow->setRowSpacing(16);
+            $flow->setColumnSpacing(8);
+            $body->append($flow);
+            foreach ($groups as $group) {
+                $t = $this->tracks[$group[0]];
+                $title = $name === 'Albums' ? $t['album'] : $t['artist'];
+                $card = box(true, 4);
+                $card->append(cover($t['cover'], 156));
+                $caption = label($title, 'heading');
+                $caption->setMarginTop(5);
+                $caption->setXalign(0.5);
+                $card->append($caption);
+                $subtitle = label($name === 'Albums' ? $t['artist'] : $this->countLabel($group, 'song'), 'dim-label');
+                $subtitle->setXalign(0.5);
+                $card->append($subtitle);
+                $flow->append(button($card, fn() => $this->open($title, $group)));
             }
         } else {
             $ids = match ($name) {
