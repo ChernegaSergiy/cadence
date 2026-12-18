@@ -14,7 +14,7 @@ A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a loca
 
 ## Run
 
-On Linux, use PHP CLI 8.1 or later and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) 0.2.0 or later built with libadwaita 1.5 or later. You can build the extension from the [main branch](https://github.com/ChernegaSergiy/php-gtk4/tree/main). For audio, enable PHP FFI for the CLI and install GStreamer 1.0 with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
+On Linux, use PHP CLI 8.1 or later and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) built with libadwaita 1.5 or later. The interface requires the native `Gtk\CssProvider` and `Gtk\Overflow` bindings introduced in [php-gtk4#3](https://github.com/ChernegaSergiy/php-gtk4/pull/3). For audio, enable PHP FFI for the CLI and install GStreamer 1.0 with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
 
 From the Cadence directory, run the demo or pass a music directory.
 
@@ -60,7 +60,7 @@ At 800 pixels wide or less the sidebar becomes an overlay. The transport stays c
 
 Cadence scans MP3, FLAC, M4A, Ogg, Opus and WAV files recursively. Organize files as `Artist/Album/Track.ext` for the best labels. This prototype derives titles from file names and assigns artwork from its bundled illustrations. It does not read embedded metadata. Favorites and the queue last for the current session. Demo audio is generated on first play and cached in `.cache/`. Music files stay untouched.
 
-The library remains browsable without the audio backend. Cadence also uses PHP FFI to load the GTK stylesheet that rounds album covers. With FFI disabled, covers keep their square corners. Run `php tests/library.php` to check music discovery and artwork without a graphical session.
+The library remains browsable without the audio backend. GTK applies the rounded corners from [style.css](src/style.css) even when PHP FFI is disabled. Run `php tests/library.php` to check music discovery and artwork without a graphical session.
 
 The playback control checks require PHP CLI with PCNTL and a display or Xvfb. They simulate audio state without an audio device. If the window fails to complete the layout transitions within 10 seconds, SIGALRM stops the test with a nonzero exit status.
 
