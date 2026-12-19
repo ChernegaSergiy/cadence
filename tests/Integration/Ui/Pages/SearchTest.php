@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cadence\Tests\Integration\Ui\Pages;
+
+use Cadence\Library\Library;
+use Cadence\Playback\Favorites;
+use Cadence\Playback\Queue;
+use Cadence\Ui\Pages\Search;
+use Cadence\Ui\SongList;
+use Gtk;
+use PHPUnit\Framework\TestCase;
+
+final class SearchTest extends TestCase
+{
+    public function testSearchReplacesResultsAndRestoresAllSongs(): void
+    {
+        self::assertTrue(\Adw\init());
+        $tracks = Library::demo();
+        $noop = static fn () => null;
+        $songs = new SongList(
+            $tracks,
+            new Favorites(),
+            new Queue(array_keys($tracks)),
+            static fn () => false,
+            static fn () => 'Songs',
+            $noop,
+            $noop,
+            $noop
+        );
+
+        $body = new Gtk\Box();
+        (new Search($tracks, $songs))->build($body);
+        $entry = $body->getFirstChild();
+        $results = $entry->getNextSibling();
+
+        foreach ([' tidal GLASS ' => 1, 'Amber Coast' => 3, 'Sunroom' => 6, '' => 24] as $query => $expected) {
+            $entry->setText($query);
+            $entry->emit('search-changed');
+            $rows = 0;
+            for ($row = $results->getFirstChild()->getFirstChild(); $row; $row = $row->getNextSibling()) {
+                ++$rows;
+            }
+            self::assertSame($expected, $rows, $query);
+        }
+
+        $entry->setText('No matching track');
+        $entry->emit('search-changed');
+        self::assertInstanceOf(\Adw\StatusPage::class, $results->getFirstChild());
+    }
+}
