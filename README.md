@@ -65,15 +65,40 @@ Cadence scans MP3, FLAC, M4A, Ogg, Opus and WAV files recursively. Organize file
 
 The `.album-cover` rule in [style.css](resources/style.css) sets the corner radius to 5.5% of the cover size.
 
-The library remains browsable without the audio backend. Run `php tests/library.php` to check music discovery and artwork without a graphical session.
-
-The playback control checks require PHP CLI with PCNTL and a display or Xvfb. They simulate audio state without an audio device. If the window fails to complete the layout transitions within 10 seconds, SIGALRM stops the test with a nonzero exit status.
-
-```sh
-xvfb-run -a php -d extension="../php-gtk4/modules/gtk4.so" tests/transport.php
-```
+The library remains browsable without the audio backend.
 
 ![About Cadence](docs/screenshots/about.png)
+
+## Testing
+
+Cadence uses PHPUnit 10.5. Tests mirror the source directories under `tests/Unit/` and `tests/Integration/`. For example, `src/Playback/Queue.php` is covered by `tests/Unit/Playback/QueueTest.php`.
+
+Install development dependencies with `composer install`. If GTK is only available as a local module, use `composer install --ignore-platform-req=ext-gtk4` instead. The test launcher uses the same module lookup as Cadence, including `GTK4_SO`.
+
+### Unit Tests
+
+Run the unit tests without GTK, GStreamer or a display:
+
+```sh
+composer test:unit
+```
+
+### Integration Tests
+
+The integration suite requires PHP CLI with PCNTL and FFI, php-gtk4, GStreamer with playbin and WAV support, and a display. The audio tests use temporary files and silent PCM samples.
+
+```sh
+composer test:integration
+```
+
+### Full Suite and Coverage
+
+Run both suites with `composer test`. With Xdebug installed, `composer test:coverage` prints line coverage for `src/` and writes a Clover report to `clover.xml`. On a headless system, run either command under Xvfb:
+
+```sh
+xvfb-run -a composer test
+xvfb-run -a composer test:coverage
+```
 
 ## Contributing
 
