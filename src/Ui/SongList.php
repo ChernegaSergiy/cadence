@@ -25,26 +25,25 @@ final class SongList
         private Closure $open,
         private Closure $select,
         private Closure $notice
-    ) {
-    }
+    ) {}
 
-    public function reset(): void
+    public function reset() : void
     {
         $this->indicators = [];
     }
 
     /** Shows the playing indicator on the current track only. */
-    public function refresh(): void
+    public function refresh() : void
     {
         foreach ($this->indicators as $id => $image) {
             $image->setVisible($this->queue->current() === $id && ($this->loaded)());
         }
     }
 
-    public function append(Gtk\Box $body, array $ids): void
+    public function append(Gtk\Box $body, array $ids) : void
     {
         $this->indicators = [];
-        if (!$ids) {
+        if (! $ids) {
             $body->append(new Adw\StatusPage(['title' => 'No songs here yet', 'icon-name' => 'audio-x-generic-symbolic']));
             return;
         }
@@ -89,7 +88,7 @@ final class SongList
         $body->append($list);
     }
 
-    private function songMenu(int $id): Gtk\MenuButton
+    private function songMenu(int $id) : Gtk\MenuButton
     {
         $menu = new Gtk\MenuButton();
         $menu->setValign(Gtk\Align::CENTER);
@@ -102,7 +101,7 @@ final class SongList
         $menu->setPopover($popup);
         $actions = [
             'Play next' => function () use ($id) {
-                if (!$this->queue->playNext($id)) {
+                if (! $this->queue->playNext($id)) {
                     ($this->notice)('This song is already selected');
                     return;
                 }

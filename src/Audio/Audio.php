@@ -41,12 +41,12 @@ final class Audio
         $this->gst->gst_init(null, null);
     }
 
-    public function watch(callable $tick): void
+    public function watch(callable $tick) : void
     {
         $this->callback = function () use ($tick) {
             try {
                 $ended = false;
-                if ($this->pipeline && ($this->playing || !$this->length)) {
+                if ($this->pipeline && ($this->playing || ! $this->length)) {
                     $out = FFI::new('int64_t');
                     // GST_FORMAT_TIME uses nanoseconds. Poll on the GTK main thread.
                     if ($this->gst->gst_element_query_position($this->pipeline, 3, FFI::addr($out))) {
@@ -57,7 +57,7 @@ final class Audio
                     }
                     $msg = $this->gst->gst_bus_pop_filtered($this->bus, 3); // EOS | ERROR
                     if ($msg) {
-                        $error = $this->gst->gst_message_get_structure($msg) !== null;
+                        $error = null !== $this->gst->gst_message_get_structure($msg);
                         $this->gst->gst_message_unref($msg);
                         $this->stop();
                         if ($error) {
@@ -76,11 +76,11 @@ final class Audio
         $this->timer = $this->gst->g_timeout_add(350, $this->callback, null);
     }
 
-    public function start(string $file): void
+    public function start(string $file) : void
     {
         $this->stop();
         $this->pipeline = $this->gst->gst_element_factory_make('playbin', null);
-        if (!$this->pipeline) {
+        if (! $this->pipeline) {
             throw new RuntimeException('GStreamer playbin is missing');
         }
         $this->bus = $this->gst->gst_element_get_bus($this->pipeline);
@@ -90,26 +90,26 @@ final class Audio
         $this->toggle();
     }
 
-    public function toggle(): void
+    public function toggle() : void
     {
-        if (!$this->pipeline) {
+        if (! $this->pipeline) {
             return;
         }
-        if (!$this->gst->gst_element_set_state($this->pipeline, $this->playing ? 3 : 4)) {
+        if (! $this->gst->gst_element_set_state($this->pipeline, $this->playing ? 3 : 4)) {
             $this->stop();
             throw new RuntimeException('Could not open audio output');
         }
-        $this->playing = !$this->playing;
+        $this->playing = ! $this->playing;
     }
 
-    public function loaded(): bool
+    public function loaded() : bool
     {
-        return $this->pipeline !== null;
+        return null !== $this->pipeline;
     }
 
-    public function seek(float $seconds): void
+    public function seek(float $seconds) : void
     {
-        if (!$this->loaded() || !$this->length) {
+        if (! $this->loaded() || ! $this->length) {
             return;
         }
         $target = max(0, min($this->length, $this->elapsed + $seconds));
@@ -118,7 +118,7 @@ final class Audio
         }
     }
 
-    public function volume(float $level): void
+    public function volume(float $level) : void
     {
         $this->volume = max(0, min(1, $level));
         if ($this->pipeline) {
@@ -126,7 +126,7 @@ final class Audio
         }
     }
 
-    public function stop(): void
+    public function stop() : void
     {
         if ($this->pipeline) {
             $this->gst->gst_element_set_state($this->pipeline, 1);
@@ -138,7 +138,7 @@ final class Audio
         $this->elapsed = $this->length = 0;
     }
 
-    public function shutdown(): void
+    public function shutdown() : void
     {
         if ($this->timer) {
             $this->gst->g_source_remove($this->timer);

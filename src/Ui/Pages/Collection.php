@@ -8,7 +8,6 @@ use Adw;
 use Cadence\Ui\SongList;
 use Closure;
 use Gtk;
-
 use function Cadence\Ui\{box, countLabel, cover};
 
 /** One album, one artist or one mix: its summary, the play buttons and the songs. */
@@ -19,10 +18,9 @@ final class Collection
         private Adw\WindowTitle $heading,
         private SongList $songs,
         private Closure $select
-    ) {
-    }
+    ) {}
 
-    public function build(Gtk\Box $body, array $ids, bool $isArtist): void
+    public function build(Gtk\Box $body, array $ids, bool $isArtist) : void
     {
         $t = $this->tracks[$ids[0]];
         $summary = box(true, 12, 8);

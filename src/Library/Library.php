@@ -10,12 +10,12 @@ use RecursiveIteratorIterator;
 
 final class Library
 {
-    public static function load(?string $folder): array
+    public static function load(?string $folder) : array
     {
-        return $folder === null ? self::demo() : self::scan($folder);
+        return null === $folder ? self::demo() : self::scan($folder);
     }
 
-    public static function demo(): array
+    public static function demo() : array
     {
         $albums = [
             ['Amber Coast', 'Sunroom', ['Daybreak', 'Tidal Glass', 'Last Ferry']],
@@ -36,10 +36,10 @@ final class Library
         return $tracks;
     }
 
-    public static function scan(string $folder): array
+    public static function scan(string $folder) : array
     {
         $tracks = [];
-        if ($folder !== '') {
+        if ('' !== $folder) {
             $folder = realpath($folder) ?: $folder;
         }
         $files = new RecursiveIteratorIterator(
@@ -48,11 +48,11 @@ final class Library
             RecursiveIteratorIterator::CATCH_GET_CHILD
         );
         foreach ($files as $file) {
-            if (!$file->isFile() || !preg_match('/\.(mp3|flac|m4a|ogg|opus|wav)$/i', $file->getFilename())) {
+            if (! $file->isFile() || ! preg_match('/\.(mp3|flac|m4a|ogg|opus|wav)$/i', $file->getFilename())) {
                 continue;
             }
             $path = $file->getRealPath();
-            if (!$path) {
+            if (! $path) {
                 continue;
             }
             $title = pathinfo($path, PATHINFO_FILENAME);

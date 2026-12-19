@@ -9,10 +9,10 @@ use RuntimeException;
 final class DemoAudio
 {
     // Synthesize an original eight-bar loop for each demo track, once per cache.
-    public static function path(int $id): string
+    public static function path(int $id) : string
     {
         $dir = __DIR__ . '/../../.cache';
-        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+        if (! is_dir($dir) && ! @mkdir($dir, 0700, true) && ! is_dir($dir)) {
             throw new RuntimeException('Cannot create audio cache');
         }
         $file = "$dir/$id.wav";
@@ -54,7 +54,7 @@ final class DemoAudio
             strlen($pcm)
         );
         $tmp = tempnam($dir, 'clip');
-        if (file_put_contents($tmp, $header . $pcm) === false || !rename($tmp, $file)) {
+        if (false === file_put_contents($tmp, $header . $pcm) || ! rename($tmp, $file)) {
             @unlink($tmp);
             throw new RuntimeException('Cannot write demo track');
         }

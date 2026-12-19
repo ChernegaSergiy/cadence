@@ -104,12 +104,12 @@ final class Transport extends Gtk\Box
         }
     }
 
-    private function control(string $symbol, string $hint, string $action): Gtk\Button
+    private function control(string $symbol, string $hint, string $action) : Gtk\Button
     {
         return icon($symbol, $hint, fn () => ($this->command)($action));
     }
 
-    private function volumeMenu(Gtk\Adjustment $volume): Gtk\MenuButton
+    private function volumeMenu(Gtk\Adjustment $volume) : Gtk\MenuButton
     {
         $scale = new Gtk\Scale(['adjustment' => $volume]);
         $scale->setDrawValue(false);
@@ -125,7 +125,7 @@ final class Transport extends Gtk\Box
         return $button;
     }
 
-    private function timeline(): Gtk\Grid
+    private function timeline() : Gtk\Grid
     {
         $grid = new Gtk\Grid();
         $grid->setColumnSpacing(6);
@@ -147,7 +147,7 @@ final class Transport extends Gtk\Box
         $this->position->setHexpand(true);
         $this->position->setSizeRequest(60, 34);
         $this->position->connect('value-changed', function ($scale) {
-            if (!$this->syncing) {
+            if (! $this->syncing) {
                 ($this->command)('seek', $scale->getValue());
             }
         });
@@ -168,7 +168,7 @@ final class Transport extends Gtk\Box
         return $grid;
     }
 
-    public function track(array $track): void
+    public function track(array $track) : void
     {
         $this->title->setText($track['title']);
         $this->artist->setText($track['artist'] . ($this->large ? ' · ' . $track['album'] : ''));
@@ -178,14 +178,14 @@ final class Transport extends Gtk\Box
         }
     }
 
-    private static function clock(float $seconds): string
+    private static function clock(float $seconds) : string
     {
         $s = max(0, (int) $seconds);
         return $s >= 3600 ? sprintf('%d:%02d:%02d', intdiv($s, 3600), intdiv($s, 60) % 60, $s % 60)
             : sprintf('%d:%02d', intdiv($s, 60), $s % 60);
     }
 
-    public function sync(?Audio $audio, bool $repeat, float $volume): void
+    public function sync(?Audio $audio, bool $repeat, float $volume) : void
     {
         $length = $audio?->length ?? 0;
         $elapsed = $audio?->elapsed ?? 0;
@@ -198,7 +198,7 @@ final class Transport extends Gtk\Box
         if ($this->duration->getText() !== $total) {
             $this->duration->setText($total);
         }
-        $this->position->setVisible(!$waiting);
+        $this->position->setVisible(! $waiting);
         $this->position->setSensitive($length > 0);
         $this->loading->setVisible($waiting);
         if ($waiting) {

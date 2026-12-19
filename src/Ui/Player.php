@@ -34,12 +34,12 @@ class Player
     public function __construct(private Adw\ApplicationWindow $window, private array $tracks)
     {
         $this->queue = new Queue(array_keys($tracks));
-        $this->favorites = new Favorites($tracks[0]['path'] === null ? [0, 4, 6, 12, 19] : []);
+        $this->favorites = new Favorites(null === $tracks[0]['path'] ? [0, 4, 6, 12, 19] : []);
         $this->songs = new SongList(
             $tracks,
             $this->favorites,
             $this->queue,
-            fn (): bool => (bool) $this->audio?->loaded(),
+            fn () : bool => (bool) $this->audio?->loaded(),
             fn () => $this->location[0],
             $this->open(...),
             $this->select(...),
@@ -58,7 +58,7 @@ class Player
         $this->collection = new Collection($tracks, $this->heading, $this->songs, $this->select(...));
         $header->setTitleWidget($this->heading);
         $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn () =>
-            $this->split->setShowSidebar(!$this->split->getShowSidebar())));
+            $this->split->setShowSidebar(! $this->split->getShowSidebar())));
         $header->packStart($this->back = icon('go-previous', 'Back', function () {
             if ($this->history) {
                 $this->open(...array_pop($this->history), remember: false);
@@ -78,7 +78,7 @@ class Player
 
     private array $location = [];
 
-    private function open(string $name, ?array $ids = null, bool $remember = true, bool $isArtist = false): void
+    private function open(string $name, ?array $ids = null, bool $remember = true, bool $isArtist = false) : void
     {
         $location = [$name, $ids, 'isArtist' => $isArtist];
         if ($remember && $this->location && $this->location !== $location) {
@@ -106,23 +106,23 @@ class Player
         $clamp->tightening_threshold = 960;
         $clamp->setChild($body);
         $this->view->setContent(scroll($clamp));
-        $this->footer->setVisible($name !== 'Now playing' || $ids !== null);
-        if ($name === 'Now playing' && $ids === null) {
+        $this->footer->setVisible('Now playing' !== $name || null !== $ids);
+        if ('Now playing' === $name && null === $ids) {
             $clamp->setMaximumSize(510);
             $clamp->tightening_threshold = 460;
             $body->append($this->full);
-        } elseif ($ids !== null) {
+        } elseif (null !== $ids) {
             $this->collection->build($body, $ids, $isArtist);
-        } elseif ($name === 'Search') {
+        } elseif ('Search' === $name) {
             $this->search->build($body);
-        } elseif ($name === 'Albums' || $name === 'Artists') {
+        } elseif ('Albums' === $name || 'Artists' === $name) {
             $this->browse->build($body, $name);
         } else {
             $ids = match ($name) {
                 'Play queue' => $this->queue->ids(),
                 'Favorites' => $this->favorites->among(array_keys($this->tracks)),
-                'Slow mornings' => array_keys(array_filter($this->tracks, fn ($id) => $id % 2 === 0, ARRAY_FILTER_USE_KEY)),
-                'Late nights' => array_keys(array_filter($this->tracks, fn ($id) => $id % 2 === 1, ARRAY_FILTER_USE_KEY)),
+                'Slow mornings' => array_keys(array_filter($this->tracks, fn ($id) => 0 === $id % 2, ARRAY_FILTER_USE_KEY)),
+                'Late nights' => array_keys(array_filter($this->tracks, fn ($id) => 1 === $id % 2, ARRAY_FILTER_USE_KEY)),
                 default => array_keys($this->tracks)
             };
             $this->songs->append($body, $ids);
@@ -137,7 +137,7 @@ class Player
     private Adw\ToastOverlay $notices;
     private bool $repeat = false;
 
-    private function setupAudio(): void
+    private function setupAudio() : void
     {
         $this->notices = new Adw\ToastOverlay();
         $root = new Adw\ToolbarView();
@@ -185,14 +185,14 @@ class Player
         $this->refresh();
     }
 
-    private function notice(string $message): void
+    private function notice(string $message) : void
     {
         $this->notices->addToast(new Adw\Toast($message));
     }
 
-    private function start(): void
+    private function start() : void
     {
-        if (!$this->audio) {
+        if (! $this->audio) {
             $this->notice('Playback requires PHP FFI and GStreamer.');
             $this->refresh();
             return;
@@ -205,9 +205,9 @@ class Player
         $this->refresh();
     }
 
-    private function toggle(): void
+    private function toggle() : void
     {
-        if (!$this->audio?->loaded()) {
+        if (! $this->audio?->loaded()) {
             $this->start();
             return;
         }
@@ -219,22 +219,22 @@ class Player
         $this->update();
     }
 
-    private function move(int $delta, bool $wrap = true): void
+    private function move(int $delta, bool $wrap = true) : void
     {
-        if (!$this->queue->step($delta, $wrap)) {
+        if (! $this->queue->step($delta, $wrap)) {
             $this->refresh();
             return;
         }
         $this->start();
     }
 
-    private function select(int $id, array $ids): void
+    private function select(int $id, array $ids) : void
     {
         $this->queue->play($id, $ids);
         $this->start();
     }
 
-    private function command(string $action, float|bool $value = false): void
+    private function command(string $action, float|bool $value = false) : void
     {
         match ($action) {
             'previous' => $this->move(-1),
@@ -250,7 +250,7 @@ class Player
         $this->update();
     }
 
-    private function refresh(): void
+    private function refresh() : void
     {
         $this->dock->track($this->tracks[$this->queue->current()]);
         $this->full->track($this->tracks[$this->queue->current()]);
@@ -261,7 +261,7 @@ class Player
         $this->update();
     }
 
-    private function update(): void
+    private function update() : void
     {
         $this->dock->sync($this->audio, $this->repeat, $this->volume->getValue());
         $this->full->sync($this->audio, $this->repeat, $this->volume->getValue());

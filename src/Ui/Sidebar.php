@@ -26,7 +26,7 @@ final class Sidebar
         $list->addCssClass('navigation-sidebar');
         $list->connect('row-activated', function ($list, $selected) {
             $name = array_search($selected, $this->tabs, true);
-            if ($name !== false) {
+            if (false !== $name) {
                 ($this->open)($name);
             }
         });
@@ -59,12 +59,12 @@ final class Sidebar
         $this->view = $side;
     }
 
-    public function view(): Adw\ToolbarView
+    public function view() : Adw\ToolbarView
     {
         return $this->view;
     }
 
-    public function select(string $name): void
+    public function select(string $name) : void
     {
         $this->list->selectRow($this->tabs[$name] ?? null);
     }

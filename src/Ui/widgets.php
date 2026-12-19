@@ -7,7 +7,7 @@ namespace Cadence\Ui;
 use Adw;
 use Gtk;
 
-function icon(string $name, string $tip, callable $action): Gtk\Button
+function icon(string $name, string $tip, callable $action) : Gtk\Button
 {
     $button = new Gtk\Button();
     $button->setIconName($name . '-symbolic');
@@ -17,7 +17,7 @@ function icon(string $name, string $tip, callable $action): Gtk\Button
     return $button;
 }
 
-function about(Adw\ApplicationWindow $window): void
+function about(Adw\ApplicationWindow $window) : void
 {
     $dialog = new Adw\AboutDialog();
     $dialog->setApplicationName('Cadence');
@@ -28,7 +28,7 @@ function about(Adw\ApplicationWindow $window): void
     $dialog->present($window);
 }
 
-function box(bool $vertical, int $spacing = 0, int $padding = 0): Gtk\Box
+function box(bool $vertical, int $spacing = 0, int $padding = 0) : Gtk\Box
 {
     $box = new Gtk\Box($vertical ? Gtk\Orientation::VERTICAL : Gtk\Orientation::HORIZONTAL, $spacing);
     $box->setMarginStart($padding);
@@ -38,7 +38,7 @@ function box(bool $vertical, int $spacing = 0, int $padding = 0): Gtk\Box
     return $box;
 }
 
-function label(string $text, string $style = ''): Gtk\Label
+function label(string $text, string $style = '') : Gtk\Label
 {
     $label = new Gtk\Label($text);
     $label->setXalign(0);
@@ -49,14 +49,14 @@ function label(string $text, string $style = ''): Gtk\Label
     return $label;
 }
 
-function loadCoverStyles(): void
+function loadCoverStyles() : void
 {
     $provider = new Gtk\CssProvider();
     $provider->loadFromPath(__DIR__ . '/../../resources/style.css');
     $provider->addToDisplay();
 }
 
-function cover(int $index, int $size): Gtk\Image
+function cover(int $index, int $size) : Gtk\Image
 {
     $image = new Gtk\Image();
     $image->file = __DIR__ . "/../../resources/art/$index.svg";
@@ -68,7 +68,7 @@ function cover(int $index, int $size): Gtk\Image
     return $image;
 }
 
-function button(Gtk\Widget $child, callable $action): Gtk\Button
+function button(Gtk\Widget $child, callable $action) : Gtk\Button
 {
     $button = new Gtk\Button();
     $button->setChild($child);
@@ -77,7 +77,7 @@ function button(Gtk\Widget $child, callable $action): Gtk\Button
     return $button;
 }
 
-function scroll(Gtk\Widget $child): Gtk\ScrolledWindow
+function scroll(Gtk\Widget $child) : Gtk\ScrolledWindow
 {
     $scroll = new Gtk\ScrolledWindow();
     $scroll->setChild($child);
@@ -86,8 +86,8 @@ function scroll(Gtk\Widget $child): Gtk\ScrolledWindow
     return $scroll;
 }
 
-function countLabel(array $items, string $noun): string
+function countLabel(array $items, string $noun) : string
 {
     $count = count($items);
-    return $count . ' ' . $noun . ($count === 1 ? '' : 's');
+    return $count . ' ' . $noun . (1 === $count ? '' : 's');
 }
