@@ -28,11 +28,14 @@
         }
     },
     "scripts": {
-        "start": "./cadence",
-        "test": "bin/php-gtk vendor/bin/phpunit",
-        "test:unit": "@php vendor/bin/phpunit --testsuite \"Unit Tests\"",
-        "test:integration": "bin/php-gtk vendor/bin/phpunit --testsuite \"Integration Tests\"",
-        "test:coverage": "XDEBUG_MODE=coverage bin/php-gtk vendor/bin/phpunit --coverage-clover clover.xml --coverage-text",
+        "start": "@php main.php",
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite \"Unit Tests\"",
+        "test:integration": "phpunit --testsuite \"Integration Tests\"",
+        "test:coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "phpunit --coverage-clover clover.xml --coverage-text"
+        ],
         "cs:check": "php-cs-fixer fix --dry-run --diff",
         "cs:fix": "php-cs-fixer fix"
     },

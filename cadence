@@ -1,4 +1,2 @@
-#!/usr/bin/env bash
-set -eu
-root="$(cd "$(dirname "$0")" && pwd)"
-exec "$root/bin/php-gtk" "$root/main.php" "$@"
+#!/usr/bin/env sh
+exec php "$(dirname "$0")/main.php" "$@"
