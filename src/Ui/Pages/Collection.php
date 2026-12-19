@@ -1,10 +1,12 @@
 <?php
+
 namespace Cadence\Ui\Pages;
 
 use Adw;
+use Cadence\Ui\SongList;
 use Closure;
 use Gtk;
-use Cadence\Ui\SongList;
+
 use function Cadence\Ui\{box, countLabel, cover};
 
 /** One album, one artist or one mix: its summary, the play buttons and the songs. */
@@ -25,12 +27,12 @@ final class Collection
         $summary->append(cover($t['cover'], 184));
         $meta = box(true, 12);
         $meta->setHalign(Gtk\Align::CENTER);
-        $this->heading->setSubtitle(($isArtist ? 'Artist collection' : $t['artist']).' · '.countLabel($ids, 'song'));
+        $this->heading->setSubtitle(($isArtist ? 'Artist collection' : $t['artist']) . ' · ' . countLabel($ids, 'song'));
         $actions = box(false, 8);
         $play = new Gtk\Button('Play all');
         $play->addCssClass('suggested-action');
         $play->addCssClass('pill');
-        $play->connect('clicked', fn() => ($this->select)($ids[0], $ids));
+        $play->connect('clicked', fn () => ($this->select)($ids[0], $ids));
         $actions->append($play);
         $shuffle = new Gtk\Button('Shuffle');
         $shuffle->addCssClass('pill');

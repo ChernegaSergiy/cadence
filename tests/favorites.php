@@ -1,11 +1,14 @@
 <?php
+
 require __DIR__ . '/../src/autoload.php';
 
 use Cadence\Playback\Favorites;
 
 function check(bool $condition, string $message): void
 {
-    if (!$condition) throw new RuntimeException($message);
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
 }
 
 $favorites = new Favorites([4, 0]);

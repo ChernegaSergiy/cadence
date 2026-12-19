@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Audio;
 
 use FFI;
@@ -57,7 +58,9 @@ final class Audio
                         $error = $this->gst->gst_message_get_structure($msg) !== null;
                         $this->gst->gst_message_unref($msg);
                         $this->stop();
-                        if ($error) throw new RuntimeException('Cannot play this file. Check the GStreamer codecs and audio output.');
+                        if ($error) {
+                            throw new RuntimeException('Cannot play this file. Check the GStreamer codecs and audio output.');
+                        }
                         $ended = true;
                     }
                 }
@@ -75,7 +78,9 @@ final class Audio
     {
         $this->stop();
         $this->pipeline = $this->gst->gst_element_factory_make('playbin', null);
-        if (!$this->pipeline) throw new RuntimeException('GStreamer playbin is missing');
+        if (!$this->pipeline) {
+            throw new RuntimeException('GStreamer playbin is missing');
+        }
         $this->bus = $this->gst->gst_element_get_bus($this->pipeline);
         $uri = 'file://' . str_replace('%2F', '/', rawurlencode(realpath($file)));
         $this->gst->g_object_set($this->pipeline, 'uri', $uri, null);
@@ -85,7 +90,9 @@ final class Audio
 
     public function toggle(): void
     {
-        if (!$this->pipeline) return;
+        if (!$this->pipeline) {
+            return;
+        }
         if (!$this->gst->gst_element_set_state($this->pipeline, $this->playing ? 3 : 4)) {
             $this->stop();
             throw new RuntimeException('Could not open audio output');
@@ -93,11 +100,16 @@ final class Audio
         $this->playing = !$this->playing;
     }
 
-    public function loaded(): bool { return $this->pipeline !== null; }
+    public function loaded(): bool
+    {
+        return $this->pipeline !== null;
+    }
 
     public function seek(float $seconds): void
     {
-        if (!$this->loaded() || !$this->length) return;
+        if (!$this->loaded() || !$this->length) {
+            return;
+        }
         $target = max(0, min($this->length, $this->elapsed + $seconds));
         if ($this->gst->gst_element_seek_simple($this->pipeline, 3, 1, (int) ($target * 1e9))) {
             $this->elapsed = $target;
@@ -107,7 +119,9 @@ final class Audio
     public function volume(float $level): void
     {
         $this->volume = max(0, min(1, $level));
-        if ($this->pipeline) $this->gst->g_object_set($this->pipeline, 'volume', $this->volume, null);
+        if ($this->pipeline) {
+            $this->gst->g_object_set($this->pipeline, 'volume', $this->volume, null);
+        }
     }
 
     public function stop(): void
@@ -124,7 +138,9 @@ final class Audio
 
     public function shutdown(): void
     {
-        if ($this->timer) $this->gst->g_source_remove($this->timer);
+        if ($this->timer) {
+            $this->gst->g_source_remove($this->timer);
+        }
         $this->timer = 0;
         $this->stop();
     }

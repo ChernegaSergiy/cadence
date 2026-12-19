@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Ui;
 
 use Adw;
@@ -32,9 +33,16 @@ class Player
     {
         $this->queue = new Queue(array_keys($tracks));
         $this->favorites = new Favorites($tracks[0]['path'] === null ? [0, 4, 6, 12, 19] : []);
-        $this->songs = new SongList($tracks, $this->favorites, $this->queue,
-            fn(): bool => (bool) $this->audio?->loaded(), fn() => $this->location[0],
-            $this->open(...), $this->select(...), $this->notice(...));
+        $this->songs = new SongList(
+            $tracks,
+            $this->favorites,
+            $this->queue,
+            fn (): bool => (bool) $this->audio?->loaded(),
+            fn () => $this->location[0],
+            $this->open(...),
+            $this->select(...),
+            $this->notice(...)
+        );
         $this->split = new Adw\OverlaySplitView();
         $this->split->setMinSidebarWidth(210);
         $this->split->setMaxSidebarWidth(220);
@@ -47,13 +55,15 @@ class Player
         $this->search = new Search($tracks, $this->songs);
         $this->collection = new Collection($tracks, $this->heading, $this->songs, $this->select(...));
         $header->setTitleWidget($this->heading);
-        $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn() =>
+        $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn () =>
             $this->split->setShowSidebar(!$this->split->getShowSidebar())));
         $header->packStart($this->back = icon('go-previous', 'Back', function () {
-            if ($this->history) $this->open(...array_pop($this->history), remember: false);
+            if ($this->history) {
+                $this->open(...array_pop($this->history), remember: false);
+            }
         }));
-        $header->packEnd(icon('help-about', 'About Cadence', fn() => about($this->window)));
-        $header->packEnd(icon('system-search', 'Search', fn() => $this->open('Search')));
+        $header->packEnd(icon('help-about', 'About Cadence', fn () => about($this->window)));
+        $header->packEnd(icon('system-search', 'Search', fn () => $this->open('Search')));
         $this->view->addTopBar($header);
         $this->split->setContent($this->view);
         $window->setSizeRequest(380, 440);
@@ -71,15 +81,21 @@ class Player
         $location = [$name, $ids, 'isArtist' => $isArtist];
         if ($remember && $this->location && $this->location !== $location) {
             $this->history[] = $this->location;
-            if (count($this->history) > 20) array_shift($this->history);
+            if (count($this->history) > 20) {
+                array_shift($this->history);
+            }
         }
         $this->location = $location;
         $this->back->setSensitive((bool)$this->history);
         $this->sidebar->select($name);
-        if ($this->split->getCollapsed()) $this->split->setShowSidebar(false);
+        if ($this->split->getCollapsed()) {
+            $this->split->setShowSidebar(false);
+        }
         $this->heading->setTitle($name);
         $this->heading->setSubtitle('');
-        if ($parent = $this->full->getParent()) $parent->remove($this->full);
+        if ($parent = $this->full->getParent()) {
+            $parent->remove($this->full);
+        }
         $this->songs->reset();
         $body = box(true, 12, 24);
         $body->setMarginTop(12);
@@ -103,8 +119,8 @@ class Player
             $ids = match ($name) {
                 'Play queue' => $this->queue->ids(),
                 'Favorites' => $this->favorites->among(array_keys($this->tracks)),
-                'Slow mornings' => array_keys(array_filter($this->tracks, fn($id) => $id % 2 === 0, ARRAY_FILTER_USE_KEY)),
-                'Late nights' => array_keys(array_filter($this->tracks, fn($id) => $id % 2 === 1, ARRAY_FILTER_USE_KEY)),
+                'Slow mornings' => array_keys(array_filter($this->tracks, fn ($id) => $id % 2 === 0, ARRAY_FILTER_USE_KEY)),
+                'Late nights' => array_keys(array_filter($this->tracks, fn ($id) => $id % 2 === 1, ARRAY_FILTER_USE_KEY)),
                 default => array_keys($this->tracks)
             };
             $this->songs->append($body, $ids);
@@ -148,8 +164,11 @@ class Player
                     return;
                 }
                 if ($ended) {
-                    if ($this->repeat) $this->start();
-                    else $this->move(1, false);
+                    if ($this->repeat) {
+                        $this->start();
+                    } else {
+                        $this->move(1, false);
+                    }
                 }
                 $this->update();
             });
@@ -234,7 +253,9 @@ class Player
         $this->dock->track($this->tracks[$this->queue->current()]);
         $this->full->track($this->tracks[$this->queue->current()]);
         $this->songs->refresh();
-        if (($this->location[0] ?? '') === 'Play queue') $this->open('Play queue', null, false);
+        if (($this->location[0] ?? '') === 'Play queue') {
+            $this->open('Play queue', null, false);
+        }
         $this->update();
     }
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Library;
 
 use FilesystemIterator;
@@ -36,20 +37,29 @@ final class Library
     public static function scan(string $folder): array
     {
         $tracks = [];
-        if ($folder !== '') $folder = realpath($folder) ?: $folder;
-        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD);
+        if ($folder !== '') {
+            $folder = realpath($folder) ?: $folder;
+        }
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::LEAVES_ONLY,
+            RecursiveIteratorIterator::CATCH_GET_CHILD
+        );
         foreach ($files as $file) {
-            if (!$file->isFile() || !preg_match('/\.(mp3|flac|m4a|ogg|opus|wav)$/i', $file->getFilename())) continue;
+            if (!$file->isFile() || !preg_match('/\.(mp3|flac|m4a|ogg|opus|wav)$/i', $file->getFilename())) {
+                continue;
+            }
             $path = $file->getRealPath();
-            if (!$path) continue;
+            if (!$path) {
+                continue;
+            }
             $title = pathinfo($path, PATHINFO_FILENAME);
             $album = basename(dirname($path));
             $artist = dirname($path) === $folder ? 'Local music' : basename(dirname($path, 2));
             $cover = crc32($album . $artist) & 7;
             $tracks[] = compact('title', 'artist', 'album', 'cover', 'path');
         }
-        usort($tracks, fn($a, $b) => strnatcasecmp($a['path'], $b['path']));
+        usort($tracks, fn ($a, $b) => strnatcasecmp($a['path'], $b['path']));
         return $tracks;
     }
 }

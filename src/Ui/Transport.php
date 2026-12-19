@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Ui;
 
 use Adw;
@@ -48,7 +49,9 @@ final class Transport extends Gtk\Box
 
         $buttons = box(false, $large ? 14 : 6);
         $buttons->setValign(Gtk\Align::CENTER);
-        if ($large) $buttons->append($this->control('media-seek-backward', 'Rewind 10 seconds', 'rewind'));
+        if ($large) {
+            $buttons->append($this->control('media-seek-backward', 'Rewind 10 seconds', 'rewind'));
+        }
         $buttons->append($this->control('media-skip-backward', 'Previous song', 'previous'));
         $this->play = $this->control('media-playback-start', 'Play or pause', 'toggle');
         $this->play->removeCssClass('flat');
@@ -56,13 +59,15 @@ final class Transport extends Gtk\Box
         $this->play->setSizeRequest($large ? 56 : 42, $large ? 56 : 42);
         $buttons->append($this->play);
         $buttons->append($this->control('media-skip-forward', 'Next song', 'next'));
-        if ($large) $buttons->append($this->control('media-seek-forward', 'Forward 10 seconds', 'forward'));
+        if ($large) {
+            $buttons->append($this->control('media-seek-forward', 'Forward 10 seconds', 'forward'));
+        }
 
         $this->repeat = new Gtk\ToggleButton();
         $this->repeat->setIconName('media-playlist-repeat-symbolic');
         $this->repeat->setTooltipText('Repeat song');
         $this->repeat->addCssClass('flat');
-        $this->repeat->connect('clicked', fn($button) => $command('repeat', $button->getActive()));
+        $this->repeat->connect('clicked', fn ($button) => $command('repeat', $button->getActive()));
         $this->volume = $this->volumeMenu($volume);
         $extras = box(false, 4);
         $extras->setValign(Gtk\Align::CENTER);
@@ -84,7 +89,7 @@ final class Transport extends Gtk\Box
             $info = box(false, 12);
             $info->append($this->art);
             $info->append($metadata);
-            $details = button($info, fn() => $command('details'));
+            $details = button($info, fn () => $command('details'));
             $details->setTooltipText('Now playing');
             $center = new Gtk\CenterBox();
             $center->setStartWidget($details);
@@ -99,7 +104,7 @@ final class Transport extends Gtk\Box
 
     private function control(string $symbol, string $hint, string $action): Gtk\Button
     {
-        return icon($symbol, $hint, fn() => ($this->command)($action));
+        return icon($symbol, $hint, fn () => ($this->command)($action));
     }
 
     private function volumeMenu(Gtk\Adjustment $volume): Gtk\MenuButton
@@ -140,7 +145,9 @@ final class Transport extends Gtk\Box
         $this->position->setHexpand(true);
         $this->position->setSizeRequest(60, 34);
         $this->position->connect('value-changed', function ($scale) {
-            if (!$this->syncing) ($this->command)('seek', $scale->getValue());
+            if (!$this->syncing) {
+                ($this->command)('seek', $scale->getValue());
+            }
         });
         $this->loading = new Gtk\ProgressBar();
         $this->loading->setMarginStart(12);
@@ -162,10 +169,10 @@ final class Transport extends Gtk\Box
     public function track(array $track): void
     {
         $this->title->setText($track['title']);
-        $this->artist->setText($track['artist'].($this->large ? ' · '.$track['album'] : ''));
+        $this->artist->setText($track['artist'] . ($this->large ? ' · ' . $track['album'] : ''));
         if ($this->cover !== $track['cover']) {
             $this->cover = $track['cover'];
-            $this->art->file = __DIR__.'/../../resources/art/'.$this->cover.'.svg';
+            $this->art->file = __DIR__ . '/../../resources/art/' . $this->cover . '.svg';
         }
     }
 
@@ -183,20 +190,30 @@ final class Transport extends Gtk\Box
         $waiting = $audio?->loaded() && $length <= 0;
         $current = self::clock($elapsed);
         $total = $length > 0 ? self::clock($length) : '–:––';
-        if ($this->elapsed->getText() !== $current) $this->elapsed->setText($current);
-        if ($this->duration->getText() !== $total) $this->duration->setText($total);
+        if ($this->elapsed->getText() !== $current) {
+            $this->elapsed->setText($current);
+        }
+        if ($this->duration->getText() !== $total) {
+            $this->duration->setText($total);
+        }
         $this->position->setVisible(!$waiting);
         $this->position->setSensitive($length > 0);
         $this->loading->setVisible($waiting);
-        if ($waiting) $this->loading->pulse();
+        if ($waiting) {
+            $this->loading->pulse();
+        }
         $this->syncing = true;
         $this->position->setValue($length > 0 ? min(1, $elapsed / $length) : 0);
         $this->syncing = false;
         $this->repeat->setActive($repeat);
         $symbol = $audio?->playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
-        if ($this->play->icon_name !== $symbol) $this->play->setIconName($symbol);
+        if ($this->play->icon_name !== $symbol) {
+            $this->play->setIconName($symbol);
+        }
         $level = $volume <= 0 ? 'muted' : ($volume < 0.4 ? 'low' : ($volume < 0.7 ? 'medium' : 'high'));
-        $icon = 'audio-volume-'.$level.'-symbolic';
-        if ($this->volume->icon_name !== $icon) $this->volume->setIconName($icon);
+        $icon = 'audio-volume-' . $level . '-symbolic';
+        if ($this->volume->icon_name !== $icon) {
+            $this->volume->setIconName($icon);
+        }
     }
 }

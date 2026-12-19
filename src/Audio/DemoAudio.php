@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Audio;
 
 use RuntimeException;
@@ -13,7 +14,9 @@ final class DemoAudio
             throw new RuntimeException('Cannot create audio cache');
         }
         $file = "$dir/$id.wav";
-        if (is_file($file)) return $file;
+        if (is_file($file)) {
+            return $file;
+        }
         $rate = 16000;
         $beat = (int) round(60 * $rate / (68 + $id % 9 * 5));
         $notes = [0, 3, 5, 7, 10, 12, 15, 17];
@@ -32,8 +35,22 @@ final class DemoAudio
                 }
             }
         }
-        $header = pack('a4Va4a4VvvVVvva4V', 'RIFF', 36 + strlen($pcm), 'WAVE', 'fmt ', 16,
-            1, 1, $rate, 2 * $rate, 2, 16, 'data', strlen($pcm));
+        $header = pack(
+            'a4Va4a4VvvVVvva4V',
+            'RIFF',
+            36 + strlen($pcm),
+            'WAVE',
+            'fmt ',
+            16,
+            1,
+            1,
+            $rate,
+            2 * $rate,
+            2,
+            16,
+            'data',
+            strlen($pcm)
+        );
         $tmp = tempnam($dir, 'clip');
         if (file_put_contents($tmp, $header . $pcm) === false || !rename($tmp, $file)) {
             @unlink($tmp);

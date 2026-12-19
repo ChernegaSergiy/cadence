@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Ui;
 
 use Adw;
@@ -40,14 +41,16 @@ function label(string $text, string $style = ''): Gtk\Label
     $label = new Gtk\Label($text);
     $label->setXalign(0);
     $label->ellipsize = 3; // PANGO_ELLIPSIZE_END
-    if ($style) $label->addCssClass($style);
+    if ($style) {
+        $label->addCssClass($style);
+    }
     return $label;
 }
 
 function loadCoverStyles(): void
 {
     $provider = new Gtk\CssProvider();
-    $provider->loadFromPath(__DIR__.'/../../resources/style.css');
+    $provider->loadFromPath(__DIR__ . '/../../resources/style.css');
     $provider->addToDisplay();
 }
 
@@ -84,5 +87,5 @@ function scroll(Gtk\Widget $child): Gtk\ScrolledWindow
 function countLabel(array $items, string $noun): string
 {
     $count = count($items);
-    return $count.' '.$noun.($count === 1 ? '' : 's');
+    return $count . ' ' . $noun . ($count === 1 ? '' : 's');
 }

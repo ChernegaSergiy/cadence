@@ -1,4 +1,5 @@
 <?php
+
 if (!class_exists(Gtk\CssProvider::class) ||
     !interface_exists(Gtk\Overflow::class) ||
     !class_exists(Adw\AboutDialog::class) ||
@@ -14,9 +15,13 @@ use Cadence\Library\Library;
 use Cadence\Ui\Player;
 
 $folder = isset($argv[1]) ? realpath($argv[1]) : null;
-if ($folder !== null && (!$folder || !is_dir($folder))) exit("Choose a music directory.\n");
+if ($folder !== null && (!$folder || !is_dir($folder))) {
+    exit("Choose a music directory.\n");
+}
 $tracks = Library::load($folder);
-if (!$tracks) exit("No audio files found.\n");
+if (!$tracks) {
+    exit("No audio files found.\n");
+}
 $app = new Adw\Application('io.github.ChernegaSergiy.Cadence');
 $app->connect('startup', 'Cadence\\Ui\\loadCoverStyles');
 $app->connect('activate', function ($app) use ($tracks) {

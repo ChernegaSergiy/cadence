@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Playback;
 
 /** Starred tracks for the current session, in the order they were starred. */
@@ -16,7 +17,9 @@ final class Favorites
     public function set(int $id, bool $starred): void
     {
         $this->ids = array_values(array_diff($this->ids, [$id]));
-        if ($starred) $this->ids[] = $id;
+        if ($starred) {
+            $this->ids[] = $id;
+        }
     }
 
     /** The starred tracks that exist in $trackIds. */

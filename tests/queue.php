@@ -1,11 +1,14 @@
 <?php
+
 require __DIR__ . '/../src/autoload.php';
 
 use Cadence\Playback\Queue;
 
 function check(bool $condition, string $message): void
 {
-    if (!$condition) throw new RuntimeException($message);
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
 }
 
 $queue = new Queue([0, 1, 2, 3]);

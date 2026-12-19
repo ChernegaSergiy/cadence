@@ -1,10 +1,12 @@
 <?php
+
 namespace Cadence\Ui\Pages;
 
 use Adw;
 use Closure;
 use Gtk;
-use function Cadence\Ui\{box, button, cover, countLabel, label};
+
+use function Cadence\Ui\{box, button, countLabel, cover, label};
 
 /** The album and artist grids. */
 final class Browse
@@ -21,7 +23,7 @@ final class Browse
             $groups[$key][] = $id;
         }
         $this->heading->setSubtitle(countLabel($groups, $name === 'Albums' ? 'album' : 'artist')
-            .' · '.countLabel($this->tracks, 'song'));
+            . ' · ' . countLabel($this->tracks, 'song'));
         $flow = new Gtk\FlowBox();
         $flow->setSelectionMode(Gtk\SelectionMode::NONE);
         $flow->setHomogeneous(true);
@@ -42,7 +44,7 @@ final class Browse
             $subtitle = label($name === 'Albums' ? $t['artist'] : countLabel($group, 'song'), 'dim-label');
             $subtitle->setXalign(0.5);
             $card->append($subtitle);
-            $flow->append(button($card, fn() => ($this->open)($title, $group, isArtist: $name === 'Artists')));
+            $flow->append(button($card, fn () => ($this->open)($title, $group, isArtist: $name === 'Artists')));
         }
     }
 }

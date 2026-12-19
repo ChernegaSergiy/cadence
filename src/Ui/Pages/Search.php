@@ -1,8 +1,10 @@
 <?php
+
 namespace Cadence\Ui\Pages;
 
-use Gtk;
 use Cadence\Ui\SongList;
+use Gtk;
+
 use function Cadence\Ui\box;
 
 /** Live search over titles, artists and albums. */
@@ -20,11 +22,13 @@ final class Search
         $results = box(true);
         $body->append($results);
         $entry->connect('search-changed', function ($entry) use ($results) {
-            while ($child = $results->getFirstChild()) $results->remove($child);
+            while ($child = $results->getFirstChild()) {
+                $results->remove($child);
+            }
             $q = trim($entry->getText());
             $find = function_exists('mb_stripos') ? 'mb_stripos' : 'stripos';
-            $matches = array_filter($this->tracks, fn($t) =>
-                $find($t['title'].' '.$t['artist'].' '.$t['album'], $q) !== false);
+            $matches = array_filter($this->tracks, fn ($t) =>
+                $find($t['title'] . ' ' . $t['artist'] . ' ' . $t['album'], $q) !== false);
             $this->songs->append($results, array_keys($matches));
         });
         $this->songs->append($results, array_keys($this->tracks));

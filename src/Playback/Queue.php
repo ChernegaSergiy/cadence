@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Playback;
 
 /** The play order and the track that is current in it. */
@@ -29,7 +30,9 @@ final class Queue
     /** Returns false when the track is already the current one. */
     public function playNext(int $id): bool
     {
-        if ($this->current === $id) return false;
+        if ($this->current === $id) {
+            return false;
+        }
         $this->ids = array_values(array_diff($this->ids, [$id]));
         $position = array_search($this->current, $this->ids, true);
         array_splice($this->ids, $position + 1, 0, [$id]);
@@ -46,7 +49,9 @@ final class Queue
     {
         $index = array_search($this->current, $this->ids) + $delta;
         $count = count($this->ids);
-        if (!$wrap && ($index < 0 || $index >= $count)) return false;
+        if (!$wrap && ($index < 0 || $index >= $count)) {
+            return false;
+        }
         $this->current = $this->ids[($index + $count) % $count];
         return true;
     }

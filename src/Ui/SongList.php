@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Ui;
 
 use Adw;
@@ -48,13 +49,13 @@ final class SongList
         $list = new Gtk\ListBox();
         $list->addCssClass('boxed-list');
         $list->setSelectionMode(Gtk\SelectionMode::NONE);
-        $list->connect('row-activated', fn($list, $row) => ($this->select)($ids[$row->getIndex()], $ids));
+        $list->connect('row-activated', fn ($list, $row) => ($this->select)($ids[$row->getIndex()], $ids));
         foreach ($ids as $id) {
             $track = $this->tracks[$id];
             $row = new Adw\ActionRow();
             $row->use_markup = false;
             $row->setTitle($track['title']);
-            $row->setSubtitle($track['artist'].'  ·  '.$track['album']);
+            $row->setSubtitle($track['artist'] . '  ·  ' . $track['album']);
             $row->title_lines = $row->subtitle_lines = 1;
             $row->setActivatable(true);
             $row->addPrefix(cover($track['cover'], 40));
@@ -75,7 +76,9 @@ final class SongList
             $star->connect('toggled', function ($star) use ($id) {
                 $this->favorites->set($id, $star->getActive());
                 $star->setIconName($star->getActive() ? 'starred-symbolic' : 'non-starred-symbolic');
-                if (($this->page)() === 'Favorites') ($this->open)('Favorites', null, false);
+                if (($this->page)() === 'Favorites') {
+                    ($this->open)('Favorites', null, false);
+                }
             });
             $row->addSuffix($star);
             $row->addSuffix($this->songMenu($id));
@@ -101,12 +104,14 @@ final class SongList
                     ($this->notice)('This song is already selected');
                     return;
                 }
-                ($this->notice)('Playing next: '.$this->tracks[$id]['title']);
-                if (($this->page)() === 'Play queue') ($this->open)('Play queue', null, false);
+                ($this->notice)('Playing next: ' . $this->tracks[$id]['title']);
+                if (($this->page)() === 'Play queue') {
+                    ($this->open)('Play queue', null, false);
+                }
             },
             'Show album' => function () use ($id) {
                 $t = $this->tracks[$id];
-                $album = array_filter($this->tracks, fn($song) =>
+                $album = array_filter($this->tracks, fn ($song) =>
                     $song['album'] === $t['album'] && $song['artist'] === $t['artist']);
                 ($this->open)($t['album'], array_keys($album));
             },

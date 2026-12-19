@@ -1,4 +1,5 @@
 <?php
+
 namespace Cadence\Ui;
 
 use Adw;
@@ -23,7 +24,9 @@ final class Sidebar
         $list->addCssClass('navigation-sidebar');
         $list->connect('row-activated', function ($list, $selected) {
             $name = array_search($selected, $this->tabs, true);
-            if ($name !== false) ($this->open)($name);
+            if ($name !== false) {
+                ($this->open)($name);
+            }
         });
         $groups = [
             'Library' => ['Albums' => 'media-optical', 'Songs' => 'audio-x-generic', 'Artists' => 'avatar-default'],
