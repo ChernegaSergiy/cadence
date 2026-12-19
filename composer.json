@@ -1,0 +1,37 @@
+{
+    "name": "chernegasergiy/cadence",
+    "description": "Desktop music player for browsing and playing local audio collections with GTK 4 and libadwaita.",
+    "type": "project",
+    "license": "LicenseRef-CSSM-Unlimited-2.0",
+    "authors": [
+        {
+            "name": "Serhii Cherneha",
+            "email": "chernegasergiy3@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "ext-gtk4": ">=0.2.0"
+    },
+    "suggest": {
+        "ext-ffi": "Enables audio playback through GStreamer.",
+        "ext-mbstring": "Improves case-insensitive search for non-ASCII names."
+    },
+    "autoload": {
+        "psr-4": {
+            "Cadence\\": "src/"
+        },
+        "files": [
+            "src/Ui/widgets.php"
+        ]
+    },
+    "scripts": {
+        "start": "./cadence",
+        "test": [
+            "@php tests/library.php",
+            "@php tests/queue.php",
+            "@php tests/favorites.php",
+            "@php tests/transport.php"
+        ]
+    }
+}
