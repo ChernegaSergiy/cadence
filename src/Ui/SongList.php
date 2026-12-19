@@ -113,6 +113,10 @@ final class SongList
         ];
         if (($this->page)() === 'Play queue' && $id !== $this->queue->current()) {
             $actions['Remove from queue'] = function () use ($id) {
+                if ($id === $this->queue->current()) {
+                    ($this->notice)('This song is already selected');
+                    return;
+                }
                 $this->queue->remove($id);
                 ($this->open)('Play queue', null, false);
             };
