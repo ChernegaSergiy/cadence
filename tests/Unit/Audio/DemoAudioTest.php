@@ -12,7 +12,7 @@ final class DemoAudioTest extends TestCase
 {
     public function testCacheCannotReplaceAnExistingFile() : void
     {
-        $file = tempnam(sys_get_temp_dir(), 'cadence-');
+        $file = tempnam(sys_get_temp_dir(), 'codance-');
         try {
             $this->expectException(RuntimeException::class);
             $this->expectExceptionMessage('Cannot create audio cache');

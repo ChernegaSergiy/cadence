@@ -21,7 +21,7 @@ final class LibraryTest extends TestCase
 
     public function testScanningDirectoriesAndAliases() : void
     {
-        $root = sys_get_temp_dir() . '/cadence-' . bin2hex(random_bytes(8));
+        $root = sys_get_temp_dir() . '/codance-' . bin2hex(random_bytes(8));
         $album = $root . '/Тріо/First Light';
         mkdir($album, 0700, true);
         $files = ['10 Song.flac', '2 Song.WAV', 'notes.txt'];

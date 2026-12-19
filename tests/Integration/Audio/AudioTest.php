@@ -20,7 +20,7 @@ final class AudioTest extends TestCase
         // GStreamer reads the plugin paths only once per process.
         putenv('GST_PLUGIN_SYSTEM_PATH_1_0=');
         putenv('GST_PLUGIN_PATH_1_0=');
-        $registry = sys_get_temp_dir() . '/cadence-registry-' . bin2hex(random_bytes(8));
+        $registry = sys_get_temp_dir() . '/codance-registry-' . bin2hex(random_bytes(8));
         putenv("GST_REGISTRY_1_0=$registry");
 
         try {
@@ -60,7 +60,7 @@ final class AudioTest extends TestCase
             $error ??= $message;
         });
 
-        $file = tempnam(sys_get_temp_dir(), 'cadence-');
+        $file = tempnam(sys_get_temp_dir(), 'codance-');
         try {
             // Three seconds of mono PCM silence, without using the user's library.
             $header = pack(
