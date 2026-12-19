@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cadence\Tests\Unit\Playback;
+
+use Cadence\Playback\Queue;
+use PHPUnit\Framework\TestCase;
+
+final class QueueTest extends TestCase
+{
+    public function testSteppingRespectsBothBoundaries(): void
+    {
+        $queue = new Queue([0, 1, 2, 3]);
+        self::assertSame(0, $queue->current());
+        self::assertFalse($queue->step(-1, false));
+        self::assertSame(0, $queue->current());
+
+        self::assertTrue($queue->step(1));
+        self::assertSame(1, $queue->current());
+        self::assertTrue($queue->step(-1));
+        self::assertTrue($queue->step(-1));
+        self::assertSame(3, $queue->current());
+
+        self::assertFalse($queue->step(1, false));
+        self::assertSame(3, $queue->current());
+        self::assertTrue($queue->step(1));
+        self::assertSame(0, $queue->current());
+    }
+
+    public function testPlayNextMovesRatherThanDuplicatesATrack(): void
+    {
+        $queue = new Queue([0, 1, 2, 3]);
+        self::assertTrue($queue->playNext(2));
+        self::assertFalse($queue->playNext(0));
+        self::assertSame([0, 2, 1, 3], $queue->ids());
+
+        $queue->remove(1);
+        self::assertSame([0, 2, 3], $queue->ids());
+        $queue->play(3, [3, 1]);
+        self::assertSame(3, $queue->current());
+        self::assertSame([3, 1], $queue->ids());
+    }
+}

@@ -29,12 +29,10 @@
     },
     "scripts": {
         "start": "./cadence",
-        "test": [
-            "@php tests/library.php",
-            "@php tests/queue.php",
-            "@php tests/favorites.php",
-            "@php tests/transport.php"
-        ],
+        "test": "bin/php-gtk vendor/bin/phpunit",
+        "test:unit": "@php vendor/bin/phpunit --testsuite \"Unit Tests\"",
+        "test:integration": "bin/php-gtk vendor/bin/phpunit --testsuite \"Integration Tests\"",
+        "test:coverage": "XDEBUG_MODE=coverage bin/php-gtk vendor/bin/phpunit --coverage-clover clover.xml --coverage-text",
         "cs:check": "php-cs-fixer fix --dry-run --diff",
         "cs:fix": "php-cs-fixer fix"
     },

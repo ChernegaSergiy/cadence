@@ -69,13 +69,8 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress
 
-      - name: Run existing checks during the PHPUnit migration
-        if: hashFiles('tests/**/*Test.php') == ''
-        run: xvfb-run -a composer test
-
       - name: Run PHPUnit with coverage
-        if: hashFiles('tests/**/*Test.php') != ''
-        run: xvfb-run -a vendor/bin/phpunit --coverage-clover clover.xml --display-warnings
+        run: xvfb-run -a composer test:coverage -- --display-warnings
 
       - name: Upload coverage artifact
         id: report
