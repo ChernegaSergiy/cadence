@@ -34,6 +34,7 @@ final class DemoAudio
             1, 1, $rate, 2 * $rate, 2, 16, 'data', strlen($pcm));
         $tmp = tempnam($dir, 'clip');
         if (file_put_contents($tmp, $header . $pcm) === false || !rename($tmp, $file)) {
+            @unlink($tmp);
             throw new RuntimeException('Cannot write demo track');
         }
         return $file;
