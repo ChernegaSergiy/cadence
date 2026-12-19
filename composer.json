@@ -19,12 +19,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Cadence\\": "src/"
+            "Codance\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Cadence\\Tests\\": "tests/"
+            "Codance\\Tests\\": "tests/"
         }
     },
     "scripts": {

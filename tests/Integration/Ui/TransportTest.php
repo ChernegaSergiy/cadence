@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui;
+namespace Codance\Tests\Integration\Ui;
 
 use Adw;
-use Cadence\Audio\Audio;
-use Cadence\Ui\AlbumCover;
-use Cadence\Ui\Stylesheet;
-use Cadence\Ui\Transport;
+use Codance\Audio\Audio;
+use Codance\Ui\AlbumCover;
+use Codance\Ui\Stylesheet;
+use Codance\Ui\Transport;
 use Gio;
 use Gtk;
 use PHPUnit\Framework\TestCase;

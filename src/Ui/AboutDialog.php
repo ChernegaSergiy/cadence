@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Ui;
+namespace Codance\Ui;
 
 use Adw;
 

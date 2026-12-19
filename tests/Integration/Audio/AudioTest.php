@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Audio;
+namespace Codance\Tests\Integration\Audio;
 
-use Cadence\Audio\Audio;
+use Codance\Audio\Audio;
 use FFI;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;

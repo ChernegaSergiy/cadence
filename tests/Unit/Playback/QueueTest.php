@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Unit\Playback;
+namespace Codance\Tests\Unit\Playback;
 
-use Cadence\Playback\Queue;
+use Codance\Playback\Queue;
 use PHPUnit\Framework\TestCase;
 
 final class QueueTest extends TestCase

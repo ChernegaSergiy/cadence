@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui;
+namespace Codance\Tests\Integration\Ui;
 
 use Adw;
-use Cadence\Audio\Audio;
-use Cadence\Library\Library;
-use Cadence\Ui\IconButton;
-use Cadence\Ui\Player;
+use Codance\Audio\Audio;
+use Codance\Library\Library;
+use Codance\Ui\IconButton;
+use Codance\Ui\Player;
 use Gio;
 use Gtk;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;

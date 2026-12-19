@@ -21,9 +21,9 @@ if (!is_file(__DIR__ . '/vendor/autoload.php')) {
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Cadence\Library\Library;
-use Cadence\Ui\Player;
-use Cadence\Ui\Stylesheet;
+use Codance\Library\Library;
+use Codance\Ui\Player;
+use Codance\Ui\Stylesheet;
 
 $folder = isset($argv[1]) ? realpath($argv[1]) : null;
 

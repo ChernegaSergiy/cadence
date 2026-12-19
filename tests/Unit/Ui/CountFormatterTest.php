@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Unit\Ui;
+namespace Codance\Tests\Unit\Ui;
 
-use Cadence\Ui\CountFormatter;
+use Codance\Ui\CountFormatter;
 use PHPUnit\Framework\TestCase;
 
 final class CountFormatterTest extends TestCase

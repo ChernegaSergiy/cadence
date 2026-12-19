@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui\Pages;
+namespace Codance\Tests\Integration\Ui\Pages;
 
-use Cadence\Ui\Pages\Browse;
+use Codance\Ui\Pages\Browse;
 use Gtk;
 use PHPUnit\Framework\TestCase;
 

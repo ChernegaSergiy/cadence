@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui;
+namespace Codance\Tests\Integration\Ui;
 
-use Cadence\Library\Library;
-use Cadence\Playback\Favorites;
-use Cadence\Playback\Queue;
-use Cadence\Ui\SongList;
+use Codance\Library\Library;
+use Codance\Playback\Favorites;
+use Codance\Playback\Queue;
+use Codance\Ui\SongList;
 use Gtk;
 use PHPUnit\Framework\TestCase;
 

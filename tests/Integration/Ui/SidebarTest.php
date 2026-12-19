@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui;
+namespace Codance\Tests\Integration\Ui;
 
-use Cadence\Ui\Sidebar;
+use Codance\Ui\Sidebar;
 use Gtk;
 use PHPUnit\Framework\TestCase;
 

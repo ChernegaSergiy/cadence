@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Ui;
+namespace Codance\Ui;
 
 use Adw;
-use Cadence\Audio\Audio;
+use Codance\Audio\Audio;
 use Closure;
 use Gtk;
 

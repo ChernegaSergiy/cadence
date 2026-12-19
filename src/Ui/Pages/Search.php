@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Ui\Pages;
+namespace Codance\Ui\Pages;
 
-use Cadence\Ui\SongList;
+use Codance\Ui\SongList;
 use Gtk;
 
 /** Live search over titles, artists and albums. */

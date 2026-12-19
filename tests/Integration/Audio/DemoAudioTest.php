@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Audio;
+namespace Codance\Tests\Integration\Audio;
 
-use Cadence\Audio\DemoAudio;
+use Codance\Audio\DemoAudio;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 

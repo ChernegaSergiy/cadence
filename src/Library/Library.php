@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Library;
+namespace Codance\Library;
 
 use FilesystemIterator;
 use RecursiveDirectoryIterator;

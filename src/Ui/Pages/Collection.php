@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Ui\Pages;
+namespace Codance\Ui\Pages;
 
 use Adw;
-use Cadence\Ui\AlbumCover;
-use Cadence\Ui\CountFormatter;
-use Cadence\Ui\SongList;
+use Codance\Ui\AlbumCover;
+use Codance\Ui\CountFormatter;
+use Codance\Ui\SongList;
 use Closure;
 use Gtk;
 

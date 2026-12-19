@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Ui;
+namespace Codance\Ui;
 
 use Adw;
-use Cadence\Playback\Favorites;
-use Cadence\Playback\Queue;
+use Codance\Playback\Favorites;
+use Codance\Playback\Queue;
 use Closure;
 use Gtk;
 use WeakReference;

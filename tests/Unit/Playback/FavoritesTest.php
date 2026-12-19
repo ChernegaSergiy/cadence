@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Unit\Playback;
+namespace Codance\Tests\Unit\Playback;
 
-use Cadence\Playback\Favorites;
+use Codance\Playback\Favorites;
 use PHPUnit\Framework\TestCase;
 
 final class FavoritesTest extends TestCase

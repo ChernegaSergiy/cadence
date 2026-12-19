@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Unit\Library;
+namespace Codance\Tests\Unit\Library;
 
-use Cadence\Library\Library;
+use Codance\Library\Library;
 use PHPUnit\Framework\TestCase;
 
 final class LibraryTest extends TestCase
