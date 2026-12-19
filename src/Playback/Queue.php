@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Cadence\Playback;
 
 /** The play order and the track that is current in it. */

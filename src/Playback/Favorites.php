@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Cadence\Playback;
 
 /** Starred tracks for the current session, in the order they were starred. */

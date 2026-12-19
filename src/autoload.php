@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // Maps Cadence\Foo\Bar to src/Foo/Bar.php and loads the namespaced UI helpers.
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Cadence\\';

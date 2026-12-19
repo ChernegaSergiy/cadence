@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Cadence\Audio {
     // Deterministic playback state without an audio device or FFI.
     final class Audio

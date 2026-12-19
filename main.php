@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 if (!class_exists(Gtk\CssProvider::class) ||
     !interface_exists(Gtk\Overflow::class) ||
     !class_exists(Adw\AboutDialog::class) ||
