@@ -1,0 +1,220 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cadence\Tests\Integration\Ui;
+
+use Adw;
+use Cadence\Audio\Audio;
+use Cadence\Library\Library;
+use Cadence\Ui\IconButton;
+use Cadence\Ui\Player;
+use Gio;
+use Gtk;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use ReflectionProperty;
+use RuntimeException;
+
+final class PlayerTest extends TestCase
+{
+    private function value(object $object, string $name): mixed
+    {
+        return (new ReflectionProperty($object, $name))->getValue($object);
+    }
+
+    private function buttons(Gtk\Widget $parent): array
+    {
+        $buttons = [];
+        for ($child = $parent->getFirstChild(); $child; $child = $child->getNextSibling()) {
+            if ($child instanceof IconButton) {
+                $buttons[$child->icon_name] = $child;
+            }
+            $buttons += $this->buttons($child);
+        }
+
+        return $buttons;
+    }
+
+    private function withWindow(callable $check): void
+    {
+        self::assertTrue(Adw\init());
+        $app = new Adw\Application(null, Gio\ApplicationFlags::NON_UNIQUE);
+        $failure = null;
+        $app->connect('activate', static function ($app) use ($check, &$failure) {
+            $window = new Adw\ApplicationWindow($app);
+            try {
+                $check($window);
+            } catch (\Throwable $error) {
+                $failure = $error;
+            } finally {
+                $window->destroy();
+                $app->quit();
+            }
+        });
+        $app->run();
+
+        if ($failure) {
+            throw $failure;
+        }
+    }
+
+    public function testNavigationAndHistory(): void
+    {
+        $this->withWindow(function ($window) {
+            $player = new Player($window, Library::demo());
+            $window->present();
+            $heading = $this->value($player, 'heading');
+            $split = $this->value($player, 'split');
+            $open = new ReflectionMethod($player, 'open');
+            $buttons = $this->buttons($window);
+            self::assertSame('Albums', $heading->getTitle());
+
+            $sidebar = $split->getShowSidebar();
+            $buttons['sidebar-show-symbolic']->emit('clicked');
+            self::assertNotSame($sidebar, $split->getShowSidebar());
+            $buttons['system-search-symbolic']->emit('clicked');
+            self::assertSame('Search', $heading->getTitle());
+            $buttons['go-previous-symbolic']->emit('clicked');
+            self::assertSame('Albums', $heading->getTitle());
+
+            $split->setCollapsed(true);
+            $open->invoke($player, 'Amber Coast', [0, 1, 2]);
+            self::assertFalse($split->getShowSidebar());
+            self::assertSame('Sunroom · 3 songs', $heading->getSubtitle());
+            foreach (['Artists', 'Favorites', 'Songs', 'Slow mornings', 'Late nights'] as $page) {
+                $open->invoke($player, $page);
+                self::assertSame($page, $heading->getTitle());
+            }
+            for ($i = 0; $i < 22; ++$i) {
+                $open->invoke($player, $i % 2 ? 'Search' : 'Albums');
+            }
+            self::assertCount(20, $this->value($player, 'history'));
+            $buttons['help-about-symbolic']->emit('clicked');
+            $window->emit('close-request');
+        });
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testPlaybackEventsAndUnavailableBackend(): void
+    {
+        // Keep the double local to this process. AudioTest exercises the real native pipeline.
+        $backend = new class {
+            public static bool $available = true;
+            public bool $playing = false;
+            public float $elapsed = 0;
+            public float $length = 120;
+            public array $starts = [];
+            public float $level = 0;
+            public bool $closed = false;
+            public $tick;
+
+            public function __construct()
+            {
+                if (!self::$available) {
+                    throw new RuntimeException('Audio unavailable');
+                }
+            }
+
+            public function watch(callable $tick): void
+            {
+                $this->tick = $tick;
+            }
+
+            public function loaded(): bool
+            {
+                return $this->playing;
+            }
+
+            public function start(string $file): void
+            {
+                if ($file === 'missing') {
+                    throw new RuntimeException('Missing track');
+                }
+                $this->starts[] = $file;
+                $this->playing = true;
+            }
+
+            public function toggle(): void
+            {
+                throw new RuntimeException('Audio output disconnected');
+            }
+
+            public function seek(float $seconds): void
+            {
+                $this->elapsed += $seconds;
+            }
+
+            public function volume(float $level): void
+            {
+                $this->level = $level;
+            }
+
+            public function shutdown(): void
+            {
+                $this->closed = true;
+            }
+        };
+        class_alias($backend::class, Audio::class);
+
+        $this->withWindow(function ($window) {
+            $tracks = array_slice(Library::demo(), 0, 3);
+            foreach (['first', 'second', 'missing'] as $id => $path) {
+                $tracks[$id]['path'] = $path;
+            }
+
+            $player = new Player($window, $tracks);
+            $audio = $this->value($player, 'audio');
+            $command = new ReflectionMethod($player, 'command');
+            $select = new ReflectionMethod($player, 'select');
+            $this->value($player, 'volume')->setValue(0.4);
+            self::assertSame(0.4, $audio->level);
+
+            $command->invoke($player, 'toggle');
+            self::assertSame(['first'], $audio->starts);
+            $command->invoke($player, 'toggle');
+            $command->invoke($player, 'forward');
+            self::assertSame(10.0, $audio->elapsed);
+            $command->invoke($player, 'rewind');
+            self::assertSame(0.0, $audio->elapsed);
+            $command->invoke($player, 'seek', 0.5);
+            self::assertSame(60.0, $audio->elapsed);
+
+            $command->invoke($player, 'details');
+            self::assertFalse($this->value($player, 'footer')->getVisible());
+            $command->invoke($player, 'queue');
+            self::assertTrue($this->value($player, 'footer')->getVisible());
+            $command->invoke($player, 'next');
+            $command->invoke($player, 'previous');
+            self::assertSame(['first', 'second', 'first'], $audio->starts);
+
+            $select->invoke($player, 0, [0, 1]);
+            $command->invoke($player, 'repeat', true);
+            ($audio->tick)(true, null);
+            self::assertSame('first', end($audio->starts));
+            $command->invoke($player, 'repeat', false);
+            ($audio->tick)(true, null);
+            self::assertSame('second', end($audio->starts));
+            ($audio->tick)(true, null);
+            ($audio->tick)(false, 'Decode failure');
+            $select->invoke($player, 2, [0, 1, 2]);
+            self::assertCount(6, $audio->starts);
+            $window->emit('close-request');
+            self::assertTrue($audio->closed);
+        });
+
+        $backend::$available = false;
+        $this->withWindow(function ($window) {
+            $player = new Player($window, Library::demo());
+            self::assertNull($this->value($player, 'audio'));
+            (new ReflectionMethod($player, 'select'))->invoke($player, 1, [0, 1]);
+            foreach (['dock', 'full'] as $panel) {
+                $title = $this->value($this->value($player, $panel), 'title');
+                self::assertSame('Tidal Glass', $title->getText());
+            }
+        });
+    }
+}

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
+# Isolated PHPUnit processes treat native GTK and Mesa warnings on stderr as failures.
+if [[ "$1" == vendor/bin/phpunit ]]; then
+    export XDG_CONFIG_HOME="$root/.phpunit.cache/config"
+    export GSETTINGS_BACKEND=memory GTK_A11Y=none GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1
+fi
 modules=()
 if ! php -r 'exit(extension_loaded("gtk4") ? 0 : 1);'; then
     module=${GTK4_SO:-"$root/../php-gtk4/modules/gtk4.so"}
