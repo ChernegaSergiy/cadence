@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title description">
+  <title id="title">Codance</title>
+  <desc id="description">Two interlocking musical notes leaning in opposite directions on a graphite squircle.</desc>
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+             xmlns:dc="http://purl.org/dc/elements/1.1/">
+      <rdf:Description rdf:about="">
+        <dc:title>Codance</dc:title>
+        <dc:description>Application icon for the Codance music player.</dc:description>
+        <dc:format>image/svg+xml</dc:format>
+        <dc:source>codance-dance.svg</dc:source>
+        <dc:source>https://gitlab.gnome.org/GNOME/adwaita-icon-theme</dc:source>
+        <dc:rights>Adapted from audio-x-generic-symbolic by GNOME Project (https://www.gnome.org/). Rotated, paired and recolored. CC BY-SA 3.0 US https://creativecommons.org/licenses/by-sa/3.0/us/</dc:rights>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+  <defs>
+    <linearGradient id="graphite" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#374151"/>
+      <stop offset="0.5" stop-color="#242a35"/>
+      <stop offset="1" stop-color="#161a22"/>
+    </linearGradient>
+    <linearGradient id="mint" x2="0.22" y2="1">
+      <stop offset="0" stop-color="#a9fff1"/>
+      <stop offset="0.5" stop-color="#50efcf"/>
+      <stop offset="1" stop-color="#1bd6c3"/>
+    </linearGradient>
+    <linearGradient id="purple" x2="0.08" y2="1">
+      <stop offset="0" stop-color="#ebd6ff"/>
+      <stop offset="0.5" stop-color="#c299ff"/>
+      <stop offset="1" stop-color="#a572ff"/>
+    </linearGradient>
+    <linearGradient id="jade" x2="1" y2="1">
+      <stop offset="0" stop-color="#27ae9e"/>
+      <stop offset="0.5" stop-color="#086467"/>
+      <stop offset="1" stop-color="#199792"/>
+    </linearGradient>
+    <linearGradient id="iris" x2="1" y2="1">
+      <stop offset="0" stop-color="#9063df"/>
+      <stop offset="0.5" stop-color="#482490"/>
+      <stop offset="1" stop-color="#7241b8"/>
+    </linearGradient>
+    <path id="shell" d="M1024 651C1024 665.24 1024 679.48 1023.92 693.73C1023.85 705.73 1023.71 717.72 1023.39 729.71C1022.68 755.84 1021.14 782.2 1016.5 808.05C1011.79 834.27 1004.1 858.67 991.97 882.49C980.05 905.9 964.48 927.33 945.9 945.9C927.32 964.47 905.9 980.05 882.49 991.97C858.67 1004.09 834.27 1011.79 808.05 1016.5C782.21 1021.15 755.85 1022.68 729.71 1023.39C717.72 1023.72 705.72 1023.85 693.73 1023.92C679.49 1024.01 665.25 1024 651 1024L373 1024C358.76 1024 344.52 1024 330.27 1023.92C318.27 1023.85 306.28 1023.71 294.29 1023.39C268.16 1022.68 241.8 1021.14 215.95 1016.5C189.73 1011.79 165.33 1004.1 141.51 991.97C118.1 980.05 96.67 964.48 78.1 945.9C59.53 927.32 43.95 905.9 32.03 882.49C19.91 858.67 12.21 834.27 7.5 808.05C2.85 782.21 1.32 755.85 0.61 729.71C0.28 717.72 0.15 705.72 0.08 693.73C-0.01 679.49 0 665.25 0 651L0 373C0 358.76 0 344.52 0.08 330.27C0.15 318.27 0.29 306.28 0.61 294.29C1.32 268.16 2.86 241.8 7.5 215.95C12.21 189.73 19.9 165.33 32.03 141.51C43.95 118.1 59.52 96.67 78.1 78.1C96.68 59.53 118.1 43.95 141.51 32.03C165.33 19.91 189.73 12.21 215.95 7.5C241.79 2.85 268.15 1.32 294.29 0.61C306.28 0.28 318.28 0.15 330.27 0.08C344.51 -0.01 358.75 0 373 0L651 0C665.24 0 679.48 0 693.73 0.08C705.73 0.15 717.72 0.29 729.71 0.61C755.84 1.32 782.2 2.86 808.05 7.5C834.27 12.21 858.67 19.9 882.49 32.03C905.9 43.95 927.33 59.52 945.9 78.1C964.47 96.68 980.05 118.1 991.97 141.51C1004.09 165.33 1011.79 189.73 1016.5 215.95C1021.15 241.79 1022.68 268.15 1023.39 294.29C1023.72 306.28 1023.85 318.28 1023.92 330.27C1024.01 344.51 1024 358.75 1024 373L1024 651Z"/>
+    <path id="note" d="M8 1C6.355469 1 5 2.355469 5 4v4.34375C4.542969 8.125 4.035156 8 3.5 8 1.578125 8 0 9.578125 0 11.5S1.578125 15 3.5 15c1.914062 0 3.492188-1.570312 3.5-3.480469V4c0-.5625.4375-1 1-1h4c.5625 0 1 .4375 1 1v4.34375C12.542969 8.125 12.035156 8 11.5 8 9.578125 8 8 9.578125 8 11.5S9.578125 15 11.5 15s3.5-1.578125 3.5-3.5V4c0-1.644531-1.355469-3-3-3zm-4.5 9c.839844 0 1.5.660156 1.5 1.5v.015625C4.992188 12.347656 4.335938 13 3.5 13c-.839844 0-1.5-.660156-1.5-1.5S2.660156 10 3.5 10m8 0c.839844 0 1.5.660156 1.5 1.5s-.660156 1.5-1.5 1.5-1.5-.660156-1.5-1.5.660156-1.5 1.5-1.5m0 0"/>
+    <g id="left"><use xlink:href="#note" transform="translate(44 62) rotate(-14) scale(3.7) translate(-7.495 -7.995)"/></g>
+    <g id="right"><use xlink:href="#note" transform="translate(84 68) rotate(14) scale(3.7) translate(-7.495 -7.995)"/></g>
+  </defs>
+  <g id="background">
+    <use xlink:href="#shell" fill="#0c1016"/>
+    <use xlink:href="#shell" fill="url(#graphite)" transform="scale(1 .96875)"/>
+  </g>
+  <g transform="translate(512 495) scale(8.5) translate(-67.35 -64.8)">
+    <use xlink:href="#left" y="3" fill="url(#jade)"/>
+    <use xlink:href="#left" y="2" fill="url(#jade)"/>
+    <use xlink:href="#left" y="1" fill="url(#jade)"/>
+    <use xlink:href="#left" y="-0.45" fill="#d5fffb"/>
+    <use xlink:href="#left" y="0" fill="url(#mint)"/>
+    <use xlink:href="#right" y="3" fill="url(#iris)"/>
+    <use xlink:href="#right" y="2" fill="url(#iris)"/>
+    <use xlink:href="#right" y="1" fill="url(#iris)"/>
+    <use xlink:href="#right" y="-0.45" fill="#faf0ff"/>
+    <use xlink:href="#right" y="0" fill="url(#purple)"/>
+  </g>
+</svg>
