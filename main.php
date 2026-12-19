@@ -37,7 +37,7 @@ if (!$tracks) {
     exit("No audio files found.\n");
 }
 
-$app = new Adw\Application('io.github.ChernegaSergiy.Cadence');
+$app = new Adw\Application('io.github.ChernegaSergiy.Codance');
 $app->connect('startup', Stylesheet::load(...));
 $app->connect('activate', function ($app) use ($tracks) {
     $window = new Adw\ApplicationWindow($app);
