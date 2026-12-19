@@ -44,10 +44,10 @@ If you need to build the bindings, install PHP development tools, a C compiler, 
 - Star songs to add them to **Favorites**. The two sample playlists split the collection into alternating tracks.
 - Use the magnifying glass to search titles, albums and artists. The information button opens the native **About Cadence** dialog.
 
-| Album | Now playing |
-| --- | --- |
+| Album | Now Playing |
+| :---: | :---: |
 | ![Album detail with Play all and Shuffle](docs/screenshots/album.png) | ![Playback progress and controls](docs/screenshots/playing.png) |
-| **Play queue** | **Search** |
+| **Play Queue** | **Search** |
 | ![Queue with track removal controls](docs/screenshots/queue.png) | ![Artist search results](docs/screenshots/search.png) |
 
 ### Compact windows
