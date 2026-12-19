@@ -47,9 +47,16 @@ final class CollectionTest extends TestCase
         self::assertSame([0, [0, 1, 2]], $selection);
 
         $selection = [];
-        $play->getNextSibling()->emit('clicked');
+        // Seed 42 makes shuffle change the order of these three tracks.
+        mt_srand(42);
+        try {
+            $play->getNextSibling()->emit('clicked');
+        } finally {
+            mt_srand();
+        }
         self::assertSame($selection[1][0], $selection[0]);
         self::assertEqualsCanonicalizing([0, 1, 2], $selection[1]);
+        self::assertNotSame([0, 1, 2], $selection[1]);
 
         $collection->build(new Gtk\Box(), [0], true);
         self::assertSame('Artist collection · 1 song', $heading->getSubtitle());
