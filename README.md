@@ -1,5 +1,11 @@
 # Cadence
 
+[![Latest Stable Version](https://img.shields.io/packagist/v/chernegasergiy/cadence.svg?label=Packagist&logo=packagist)](https://packagist.org/packages/chernegasergiy/cadence)
+[![Total Downloads](https://img.shields.io/packagist/dt/chernegasergiy/cadence.svg?label=Downloads&logo=packagist)](https://packagist.org/packages/chernegasergiy/cadence)
+[![License](https://img.shields.io/packagist/l/chernegasergiy/cadence.svg?label=Licence&logo=open-source-initiative)](https://packagist.org/packages/chernegasergiy/cadence)
+[![PHP Unit Tests](https://github.com/ChernegaSergiy/cadence/actions/workflows/phpunit.yml/badge.svg)](https://github.com/ChernegaSergiy/cadence/actions/workflows/phpunit.yml)
+[![Test Coverage](https://img.shields.io/codecov/c/github/ChernegaSergiy/cadence?label=Test%20Coverage&logo=codecov)](https://app.codecov.io/gh/ChernegaSergiy/cadence)
+
 A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a local collection or try eight illustrated demo albums with 24 short, synthesized tracks.
 
 ![The album library with the player dock](docs/screenshots/albums.png)
@@ -14,29 +20,38 @@ A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a loca
 
 ## Run
 
-On Linux, use PHP CLI 8.1 or later and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) built with libadwaita 1.5 or later. The interface requires the native `Gtk\CssProvider` and `Gtk\Overflow` bindings introduced in [php-gtk4#3](https://github.com/ChernegaSergiy/php-gtk4/pull/3). For audio, enable PHP FFI for the CLI and install GStreamer 1.0 with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
+Cadence requires Linux, PHP CLI 8.1 or later, [Composer](https://getcomposer.org/) and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) 0.2.0 or later built with GTK 4.10+ and libadwaita 1.5+. For audio, enable PHP FFI for the CLI and install GStreamer with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
 
-Install [Composer](https://getcomposer.org/) and run `composer install` from the Cadence directory. If you load `gtk4.so` through the launcher instead of `php.ini`, run `composer dump-autoload` to generate the PSR-4 autoloader without installing development tools.
-
-Run the demo or pass a music directory.
+Install the extension with [PIE](https://github.com/php/pie) if needed. Verify that the CLI loads it before installing dependencies.
 
 ```sh
-./cadence
-./cadence "$HOME/Music"
+pie install chernegasergiy/php-gtk4
+php --ri gtk4
+composer install
+composer check-platform-reqs
 ```
 
-The launcher checks the PHP installation, a sibling checkout at `../php-gtk4/modules/gtk4.so` and a local build in `.local/gtk4.so`. To use a different build with the same PHP ABI, set `GTK4_SO`.
+Run the demo or pass a music directory:
 
 ```sh
-GTK4_SO=/path/to/modules/gtk4.so ./cadence
+composer start
+composer start -- "$HOME/Music"
 ```
 
-If you need to build the bindings, install PHP development tools, a C compiler, pkg-config, GTK 4.10+ and libadwaita 1.5+ development headers. From an existing sibling checkout at a compatible revision, run the following commands.
+You can also run `./cadence` or `php main.php` with the same arguments.
+
+### Local extension builds
+
+Follow the [php-gtk4 build instructions](https://github.com/ChernegaSergiy/php-gtk4#building-from-source) through `make` using the development headers for GTK 4.10+ and libadwaita 1.5+. Skip `sudo make install` and use the absolute path to the resulting `modules/gtk4.so` in the commands below.
+
+To use a local build, add an INI file to a dedicated directory and export its path in the shell where you run Composer, Cadence and PHPUnit. The leading colon preserves PHP's default configuration directory.
 
 ```sh
-(cd ../php-gtk4 && phpize && ./configure --with-gtk4 && make -j4)
-composer dump-autoload
-./cadence
+mkdir -p .local/php.d
+printf 'extension="%s"\n' "/absolute/path/to/gtk4.so" > .local/php.d/gtk4.ini
+export PHP_INI_SCAN_DIR="${PHP_INI_SCAN_DIR:-}:$PWD/.local/php.d"
+php --ri gtk4
+composer install
 ```
 
 ## Listening
@@ -65,15 +80,40 @@ Cadence scans MP3, FLAC, M4A, Ogg, Opus and WAV files recursively. Organize file
 
 The `.album-cover` rule in [style.css](resources/style.css) sets the corner radius to 5.5% of the cover size.
 
-The library remains browsable without the audio backend. Run `php tests/library.php` to check music discovery and artwork without a graphical session.
-
-The playback control checks require PHP CLI with PCNTL and a display or Xvfb. They simulate audio state without an audio device. If the window fails to complete the layout transitions within 10 seconds, SIGALRM stops the test with a nonzero exit status.
-
-```sh
-xvfb-run -a php -d extension="../php-gtk4/modules/gtk4.so" tests/transport.php
-```
+The library remains browsable without the audio backend.
 
 ![About Cadence](docs/screenshots/about.png)
+
+## Testing
+
+Cadence uses PHPUnit 10.5. Tests mirror the source directories under `tests/Unit/` and `tests/Integration/`. For example, `src/Playback/Queue.php` is covered by `tests/Unit/Playback/QueueTest.php`.
+
+Install development dependencies with `composer install`. When using a local extension build, keep `PHP_INI_SCAN_DIR` exported so isolated PHPUnit processes inherit the same configuration.
+
+### Unit Tests
+
+Run the unit tests without GTK, GStreamer or a display:
+
+```sh
+composer test:unit
+```
+
+### Integration Tests
+
+The integration suite requires PHP CLI with PCNTL and FFI, php-gtk4, GStreamer with playbin and WAV support, and a display. The audio tests use temporary files and silent PCM samples.
+
+```sh
+composer test:integration
+```
+
+### Full Suite and Coverage
+
+Run both suites with `composer test`. With Xdebug installed, `composer test:coverage` enables coverage mode, prints line coverage for `src/` and writes a Clover report to `clover.xml`. On a headless system, run either command under Xvfb:
+
+```sh
+xvfb-run -a composer test
+xvfb-run -a composer test:coverage
+```
 
 ## Contributing
 

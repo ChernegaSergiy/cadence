@@ -1,0 +1,104 @@
+name: PHP Unit Tests
+
+on:
+  push:
+    branches: [ "main", "epic/**", "feature/**", "fix/**", "refactor/**", "test/**" ]
+  pull_request:
+    branches: [ "main", "epic/**" ]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    outputs:
+      has-coverage: ${{ steps.report.outputs.artifact-id != '' }}
+    env:
+      GTK_A11Y: none
+      GSK_RENDERER: cairo
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      XDEBUG_MODE: coverage
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ffi, mbstring
+          tools: phpize, php-config
+          ini-values: ffi.enable=true
+          coverage: xdebug
+
+      - name: Install GTK, libadwaita and GStreamer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-4-dev libadwaita-1-dev xvfb xauth dbus-x11 \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+
+      - name: Check out php-gtk4
+        uses: actions/checkout@v7
+        with:
+          repository: ChernegaSergiy/php-gtk4
+          ref: 7f01fcc816d07a56a8961c3a4807346e23c4c2f9 # v0.2.0
+          path: .local/php-gtk4
+          persist-credentials: false
+
+      - name: Build and enable php-gtk4
+        working-directory: .local/php-gtk4
+        run: |
+          phpize
+          ./configure --with-gtk4
+          make -j"$(nproc)"
+          echo "extension=$PWD/modules/gtk4.so" | sudo tee /etc/php/8.3/cli/conf.d/30-gtk4.ini
+          php --ri gtk4
+
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php-
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run PHPUnit with coverage
+        run: xvfb-run -a composer test:coverage -- --display-warnings
+
+      - name: Upload coverage artifact
+        id: report
+        if: hashFiles('clover.xml') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: clover-report
+          path: clover.xml
+
+  coverage:
+    needs: tests
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' && needs.tests.outputs.has-coverage == 'true'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download coverage artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: clover-report
+
+      - name: Upload coverage to Codecov
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        if: ${{ env.CODECOV_TOKEN != '' }}
+        continue-on-error: true
+        uses: codecov/codecov-action@v7
+        with:
+          files: clover.xml
+          token: ${{ env.CODECOV_TOKEN }}
+          fail_ci_if_error: false

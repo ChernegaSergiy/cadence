@@ -22,13 +22,19 @@
             "Cadence\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Cadence\\Tests\\": "tests/"
+        }
+    },
     "scripts": {
-        "start": "./cadence",
-        "test": [
-            "@php tests/library.php",
-            "@php tests/queue.php",
-            "@php tests/favorites.php",
-            "@php tests/transport.php"
+        "start": "@php main.php",
+        "test": "phpunit",
+        "test:unit": "phpunit --testsuite \"Unit Tests\"",
+        "test:integration": "phpunit --testsuite \"Integration Tests\"",
+        "test:coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "phpunit --coverage-clover clover.xml --coverage-text"
         ],
         "cs:check": "php-cs-fixer fix --dry-run --diff",
         "cs:fix": "php-cs-fixer fix"
@@ -39,6 +45,7 @@
         }
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3"
+        "friendsofphp/php-cs-fixer": "^3",
+        "phpunit/phpunit": "^10.5"
     }
 }

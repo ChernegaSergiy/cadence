@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cadence\Tests\Integration\Ui\Pages;
+
+use Cadence\Library\Library;
+use Cadence\Playback\Favorites;
+use Cadence\Playback\Queue;
+use Cadence\Ui\Pages\Collection;
+use Cadence\Ui\SongList;
+use Gtk;
+use PHPUnit\Framework\TestCase;
+
+final class CollectionTest extends TestCase
+{
+    public function testSelfTitledAlbumAndArtistHaveDifferentSubtitles(): void
+    {
+        self::assertTrue(\Adw\init());
+        $tracks = Library::demo();
+        $tracks[0]['artist'] = $tracks[0]['album'];
+        $noop = static fn () => null;
+        $songs = new SongList(
+            $tracks,
+            new Favorites(),
+            new Queue(array_keys($tracks)),
+            static fn () => false,
+            static fn () => 'Songs',
+            $noop,
+            $noop,
+            $noop
+        );
+
+        $heading = new \Adw\WindowTitle();
+        $selection = [];
+        $collection = new Collection($tracks, $heading, $songs, static function ($id, $ids) use (&$selection) {
+            $selection = [$id, $ids];
+        });
+
+        $body = new Gtk\Box();
+        $collection->build($body, [0, 1, 2], false);
+        self::assertSame('Amber Coast · 3 songs', $heading->getSubtitle());
+
+        $meta = $body->getFirstChild()->getFirstChild()->getNextSibling();
+        $play = $meta->getFirstChild()->getFirstChild();
+        $play->emit('clicked');
+        self::assertSame([0, [0, 1, 2]], $selection);
+
+        $selection = [];
+        // Seed 42 makes shuffle change the order of these three tracks.
+        mt_srand(42);
+        try {
+            $play->getNextSibling()->emit('clicked');
+        } finally {
+            mt_srand();
+        }
+        self::assertSame($selection[1][0], $selection[0]);
+        self::assertEqualsCanonicalizing([0, 1, 2], $selection[1]);
+        self::assertNotSame([0, 1, 2], $selection[1]);
+
+        $collection->build(new Gtk\Box(), [0], true);
+        self::assertSame('Artist collection · 1 song', $heading->getSubtitle());
+    }
+}

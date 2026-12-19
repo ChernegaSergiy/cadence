@@ -54,13 +54,13 @@ final class Library
         );
 
         foreach ($files as $file) {
-            if (! $file->isFile() || ! preg_match('/\.(mp3|flac|m4a|ogg|opus|wav)$/i', $file->getFilename())) {
+            if (! preg_match('/\.(mp3|flac|m4a|ogg|opus|wav)$/i', $file->getFilename())) {
                 continue;
             }
 
             $path = $file->getRealPath();
 
-            if (! $path) {
+            if (! $path || ! $file->isFile()) {
                 continue;
             }
 

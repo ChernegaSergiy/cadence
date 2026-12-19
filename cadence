@@ -1,17 +1,2 @@
-#!/usr/bin/env bash
-set -eu
-root="$(cd "$(dirname "$0")" && pwd)"
-args=()
-if ! php -r 'exit(extension_loaded("gtk4") ? 0 : 1);'; then
-    module=${GTK4_SO:-"$root/../php-gtk4/modules/gtk4.so"}
-    if [[ ! -f "$module" ]]; then module="$root/.local/gtk4.so"; fi
-    if [[ ! -f "$module" ]]; then
-        echo "Build php-gtk4 or set GTK4_SO to its gtk4.so" >&2
-        exit 1
-    fi
-    args+=(-d "extension=$module")
-fi
-if [[ -f "$root/.local/ffi.so" ]] && ! php -m | grep -qi '^ffi$'; then
-    args+=(-d "extension=$root/.local/ffi.so")
-fi
-exec php "${args[@]}" "$root/main.php" "$@"
+#!/usr/bin/env sh
+exec php "$(dirname "$0")/main.php" "$@"
