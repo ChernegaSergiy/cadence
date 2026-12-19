@@ -75,9 +75,14 @@ final class AudioTest extends TestCase
             self::assertFalse($audio->playing);
             $audio->seek(-10);
             self::assertSame(0.0, $audio->elapsed);
-            $audio->seek(2.8);
-            self::assertEqualsWithDelta(2.8, $audio->elapsed, 0.01);
+            $audio->seek(1.5);
+            self::assertEqualsWithDelta(1.5, $audio->elapsed, 0.01);
             $audio->toggle();
+            // Check the first position change after seek(), before normal playback could catch up.
+            $this->waitUntil(static fn () => $audio->elapsed !== 1.5);
+            self::assertGreaterThan(1.5, $audio->elapsed);
+            self::assertLessThan(3.0, $audio->elapsed);
+
             $this->waitUntil(static function () use (&$ended) {
                 return $ended;
             });
