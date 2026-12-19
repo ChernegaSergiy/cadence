@@ -20,9 +20,8 @@ class Player
     private Browse $browse;
     private Collection $collection;
     private Search $search;
-    private array $tabs = [];
     private Adw\WindowTitle $heading;
-    private Gtk\ListBox $sidebar;
+    private Sidebar $sidebar;
     private Adw\Breakpoint $compact;
     private array $history = [];
     private Gtk\Button $back;
@@ -39,44 +38,8 @@ class Player
         $this->split = new Adw\OverlaySplitView();
         $this->split->setMinSidebarWidth(210);
         $this->split->setMaxSidebarWidth(220);
-        $side = new Adw\ToolbarView();
-        $bar = new Adw\HeaderBar();
-        $bar->setTitleWidget(label('Cadence', 'heading'));
-        $bar->setShowEndTitleButtons(false);
-        $side->addTopBar($bar);
-        $list = $this->sidebar = new Gtk\ListBox();
-        $list->addCssClass('navigation-sidebar');
-        $list->connect('row-activated', function ($list, $selected) {
-            $name = array_search($selected, $this->tabs, true);
-            if ($name !== false) $this->open($name);
-        });
-        $groups = [
-            'Library' => ['Albums' => 'media-optical', 'Songs' => 'audio-x-generic', 'Artists' => 'avatar-default'],
-            'Collection' => ['Now playing' => 'media-playback-start', 'Favorites' => 'starred', 'Play queue' => 'view-list'],
-            'Playlists' => ['Slow mornings' => 'weather-clear', 'Late nights' => 'weather-clear-night']
-        ];
-        foreach ($groups as $title => $items) {
-            $heading = label($title, 'dim-label');
-            $heading->addCssClass('caption-heading');
-            $heading->setMarginStart(12);
-            $heading->setMarginTop(18);
-            $heading->setMarginBottom(5);
-            $section = new Gtk\ListBoxRow();
-            $section->selectable = false;
-            $section->setActivatable(false);
-            $section->setChild($heading);
-            $list->append($section);
-            foreach ($items as $name => $symbol) {
-                $row = box(false, 12, 5);
-                $row->append(new Gtk\Image($symbol . '-symbolic'));
-                $row->append(label($name));
-                $tab = new Gtk\ListBoxRow();
-                $tab->setChild($row);
-                $list->append($this->tabs[$name] = $tab);
-            }
-        }
-        $side->setContent(scroll($list));
-        $this->split->setSidebar($side);
+        $this->sidebar = new Sidebar($this->open(...));
+        $this->split->setSidebar($this->sidebar->view());
         $this->view = new Adw\ToolbarView();
         $header = new Adw\HeaderBar();
         $this->heading = new Adw\WindowTitle();
@@ -111,7 +74,7 @@ class Player
         }
         $this->location = [$name, $ids];
         $this->back->setSensitive((bool)$this->history);
-        $this->sidebar->selectRow($this->tabs[$name] ?? null);
+        $this->sidebar->select($name);
         if ($this->split->getCollapsed()) $this->split->setShowSidebar(false);
         $this->heading->setTitle($name);
         $this->heading->setSubtitle('');
