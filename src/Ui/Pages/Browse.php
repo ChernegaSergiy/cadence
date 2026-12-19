@@ -42,7 +42,7 @@ final class Browse
             $subtitle = label($name === 'Albums' ? $t['artist'] : countLabel($group, 'song'), 'dim-label');
             $subtitle->setXalign(0.5);
             $card->append($subtitle);
-            $flow->append(button($card, fn() => ($this->open)($title, $group)));
+            $flow->append(button($card, fn() => ($this->open)($title, $group, isArtist: $name === 'Artists')));
         }
     }
 }

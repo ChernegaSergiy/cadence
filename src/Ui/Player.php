@@ -66,13 +66,14 @@ class Player
 
     private array $location = [];
 
-    private function open(string $name, ?array $ids = null, bool $remember = true): void
+    private function open(string $name, ?array $ids = null, bool $remember = true, bool $isArtist = false): void
     {
-        if ($remember && $this->location && $this->location !== [$name, $ids]) {
+        $location = [$name, $ids, 'isArtist' => $isArtist];
+        if ($remember && $this->location && $this->location !== $location) {
             $this->history[] = $this->location;
             if (count($this->history) > 20) array_shift($this->history);
         }
-        $this->location = [$name, $ids];
+        $this->location = $location;
         $this->back->setSensitive((bool)$this->history);
         $this->sidebar->select($name);
         if ($this->split->getCollapsed()) $this->split->setShowSidebar(false);
@@ -93,7 +94,7 @@ class Player
             $clamp->tightening_threshold = 460;
             $body->append($this->full);
         } elseif ($ids !== null) {
-            $this->collection->build($body, $name, $ids);
+            $this->collection->build($body, $ids, $isArtist);
         } elseif ($name === 'Search') {
             $this->search->build($body);
         } elseif ($name === 'Albums' || $name === 'Artists') {
