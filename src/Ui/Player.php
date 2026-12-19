@@ -8,13 +8,12 @@ use Cadence\Playback\Favorites;
 use Cadence\Playback\Queue;
 use Gtk;
 use Throwable;
-use WeakReference;
 
 class Player
 {
     private Adw\ToolbarView $view;
     private Adw\OverlaySplitView $split;
-    private array $indicators = [];
+    private SongList $songs;
     private array $tabs = [];
     private Adw\WindowTitle $heading;
     private Gtk\ListBox $sidebar;
@@ -28,6 +27,9 @@ class Player
     {
         $this->queue = new Queue(array_keys($tracks));
         $this->favorites = new Favorites($tracks[0]['path'] === null ? [0, 4, 6, 12, 19] : []);
+        $this->songs = new SongList($tracks, $this->favorites, $this->queue,
+            fn(): bool => (bool) $this->audio?->loaded(), fn() => $this->location[0],
+            $this->open(...), $this->select(...), $this->notice(...));
         $this->split = new Adw\OverlaySplitView();
         $this->split->setMinSidebarWidth(210);
         $this->split->setMaxSidebarWidth(220);
@@ -105,7 +107,7 @@ class Player
         $this->heading->setTitle($name);
         $this->heading->setSubtitle('');
         if ($parent = $this->full->getParent()) $parent->remove($this->full);
-        $this->indicators = [];
+        $this->songs->reset();
         $body = box(true, 12, 24);
         $body->setMarginTop(12);
         $clamp = new Adw\Clamp();
@@ -141,7 +143,7 @@ class Player
             $meta->append($actions);
             $summary->append($meta);
             $body->append($summary);
-            $this->songs($body, $ids);
+            $this->songs->append($body, $ids);
         } elseif ($name === 'Search') {
             $entry = new Gtk\SearchEntry();
             $entry->placeholder_text = 'Songs, artists or albums';
@@ -154,9 +156,9 @@ class Player
                 $find = function_exists('mb_stripos') ? 'mb_stripos' : 'stripos';
                 $matches = array_filter($this->tracks, fn($t) =>
                     $find($t['title'].' '.$t['artist'].' '.$t['album'], $q) !== false);
-                $this->songs($results, array_keys($matches));
+                $this->songs->append($results, array_keys($matches));
             });
-            $this->songs($results, array_keys($this->tracks));
+            $this->songs->append($results, array_keys($this->tracks));
             $entry->grabFocus();
         } elseif ($name === 'Albums' || $name === 'Artists') {
             $groups = [];
@@ -196,7 +198,7 @@ class Player
                 'Late nights' => array_keys(array_filter($this->tracks, fn($id) => $id % 2 === 1, ARRAY_FILTER_USE_KEY)),
                 default => array_keys($this->tracks)
             };
-            $this->songs($body, $ids);
+            $this->songs->append($body, $ids);
         }
     }
 
@@ -204,95 +206,6 @@ class Player
     {
         $count = count($items);
         return $count.' '.$noun.($count === 1 ? '' : 's');
-    }
-
-    private function songs(Gtk\Box $body, array $ids): void
-    {
-        $this->indicators = [];
-        if (!$ids) {
-            $body->append(new Adw\StatusPage(['title' => 'No songs here yet', 'icon-name' => 'audio-x-generic-symbolic']));
-            return;
-        }
-        $list = new Gtk\ListBox();
-        $list->addCssClass('boxed-list');
-        $list->setSelectionMode(Gtk\SelectionMode::NONE);
-        $list->connect('row-activated', fn($list, $row) => $this->select($ids[$row->getIndex()], $ids));
-        foreach ($ids as $id) {
-            $track = $this->tracks[$id];
-            $row = new Adw\ActionRow();
-            $row->use_markup = false;
-            $row->setTitle($track['title']);
-            $row->setSubtitle($track['artist'].'  ·  '.$track['album']);
-            $row->title_lines = $row->subtitle_lines = 1;
-            $row->setActivatable(true);
-            $row->addPrefix(cover($track['cover'], 40));
-
-            $indicator = new Gtk\Image('audio-volume-high-symbolic');
-            $indicator->addCssClass('accent');
-            $indicator->setVisible($id === $this->queue->current() && $this->audio?->loaded());
-            $this->indicators[$id] = $indicator;
-            $row->addSuffix($indicator);
-
-            $star = new Gtk\ToggleButton();
-            $star->setValign(Gtk\Align::CENTER);
-            $star->addCssClass('flat');
-            $star->addCssClass('circular');
-            $star->setTooltipText('Favorite');
-            $star->setActive($this->favorites->has($id));
-            $star->setIconName($star->getActive() ? 'starred-symbolic' : 'non-starred-symbolic');
-            $star->connect('toggled', function ($star) use ($id) {
-                $this->favorites->set($id, $star->getActive());
-                $star->setIconName($star->getActive() ? 'starred-symbolic' : 'non-starred-symbolic');
-                if ($this->location[0] === 'Favorites') $this->open('Favorites', null, false);
-            });
-            $row->addSuffix($star);
-            $row->addSuffix($this->songMenu($id));
-            $list->append($row);
-        }
-        $body->append($list);
-    }
-
-    private function songMenu(int $id): Gtk\MenuButton
-    {
-        $menu = new Gtk\MenuButton();
-        $menu->setValign(Gtk\Align::CENTER);
-        $menu->setIconName('view-more-symbolic');
-        $menu->setTooltipText('Song options');
-        $menu->addCssClass('flat');
-        $popup = new Gtk\Popover();
-        $options = box(true, 2);
-        $popup->setChild($options);
-        $menu->setPopover($popup);
-        $actions = [
-            'Play next' => function () use ($id) {
-                if (!$this->queue->playNext($id)) {
-                    $this->notice('This song is already selected');
-                    return;
-                }
-                $this->notice('Playing next: '.$this->tracks[$id]['title']);
-                if ($this->location[0] === 'Play queue') $this->open('Play queue', null, false);
-            },
-            'Show album' => function () use ($id) {
-                $t = $this->tracks[$id];
-                $album = array_filter($this->tracks, fn($song) =>
-                    $song['album'] === $t['album'] && $song['artist'] === $t['artist']);
-                $this->open($t['album'], array_keys($album));
-            },
-        ];
-        if ($this->location[0] === 'Play queue' && $id !== $this->queue->current()) {
-            $actions['Remove from queue'] = function () use ($id) {
-                $this->queue->remove($id);
-                $this->open('Play queue', null, false);
-            };
-        }
-        $weak = WeakReference::create($popup);
-        foreach ($actions as $title => $action) {
-            $options->append(button(label($title), function () use ($weak, $action) {
-                $weak->get()?->popdown();
-                $action();
-            }));
-        }
-        return $menu;
     }
 
     private ?Audio $audio = null;
@@ -416,9 +329,7 @@ class Player
     {
         $this->dock->track($this->tracks[$this->queue->current()]);
         $this->full->track($this->tracks[$this->queue->current()]);
-        foreach ($this->indicators as $id => $image) {
-            $image->setVisible($this->queue->current() === $id && $this->audio?->loaded());
-        }
+        $this->songs->refresh();
         if (($this->location[0] ?? '') === 'Play queue') $this->open('Play queue', null, false);
         $this->update();
     }
