@@ -1,12 +1,14 @@
 <?php
-require __DIR__ . '/../src/library.php';
+require __DIR__ . '/../src/autoload.php';
+
+use Cadence\Library\Library;
 
 function check(bool $condition, string $message): void
 {
     if (!$condition) throw new RuntimeException($message);
 }
 
-$demo = library(null);
+$demo = Library::load(null);
 check(count($demo) === 24, 'Expected 24 demo tracks');
 foreach ($demo as $song) {
     check(is_file(__DIR__ . '/../resources/art/' . $song['cover'] . '.svg'), 'Missing cover');
@@ -18,10 +20,10 @@ mkdir($album, 0700, true);
 $files = ['10 Song.flac', '2 Song.WAV', 'notes.txt'];
 try {
     foreach ($files as $file) touch("$album/$file");
-    $music = library($root);
+    $music = Library::load($root);
     check(array_column($music, 'title') === ['2 Song', '10 Song'], 'File type filtering or ordering failed');
     check($music[0]['artist'] === 'Тріо' && $music[0]['album'] === 'First Light', 'Wrong folder metadata');
-    check(library($album)[0]['artist'] === 'Local music', 'Flat folder fallback failed');
+    check(Library::load($album)[0]['artist'] === 'Local music', 'Flat folder fallback failed');
     echo "Library checks passed\n";
 } finally {
     foreach ($files as $file) unlink("$album/$file");

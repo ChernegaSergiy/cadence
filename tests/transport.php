@@ -1,13 +1,19 @@
 <?php
-// Deterministic playback state without an audio device or FFI.
-final class Audio
-{
-    public bool $playing = true;
-    public float $length = 0;
-    public float $elapsed = 0;
-    public function loaded(): bool { return true; }
+namespace Cadence\Audio {
+    // Deterministic playback state without an audio device or FFI.
+    final class Audio
+    {
+        public bool $playing = true;
+        public float $length = 0;
+        public float $elapsed = 0;
+        public function loaded(): bool { return true; }
+    }
 }
 
+namespace {
+use Cadence\Audio\Audio;
+
+require __DIR__.'/../src/autoload.php';
 require __DIR__.'/../src/ui.php';
 require __DIR__.'/../src/Transport.php';
 
@@ -110,3 +116,4 @@ foreach ([false, true] as $large) {
     }
 }
 echo "Transport checks passed\n";
+}

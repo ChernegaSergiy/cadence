@@ -1,4 +1,7 @@
 <?php
+use Cadence\Audio\Audio;
+use Cadence\Audio\DemoAudio;
+
 class Player
 {
     private Adw\ToolbarView $view;
@@ -354,7 +357,7 @@ class Player
             return;
         }
         try {
-            $this->audio->start($this->tracks[$this->current]['path'] ?? demoAudio($this->current));
+            $this->audio->start($this->tracks[$this->current]['path'] ?? DemoAudio::path($this->current));
         } catch (Throwable $e) {
             $this->notice($e->getMessage());
         }

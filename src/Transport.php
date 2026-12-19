@@ -1,4 +1,5 @@
 <?php
+use Cadence\Audio\Audio;
 
 /** A persistent controller. Updating a track only changes values, never the layout. */
 final class Transport extends Gtk\Box
