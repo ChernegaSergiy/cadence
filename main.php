@@ -4,7 +4,7 @@ if (!class_exists(Gtk\CssProvider::class) ||
     !class_exists(Adw\AboutDialog::class) ||
     !class_exists(Adw\Breakpoint::class) ||
     !method_exists(Gtk\ListBox::class, 'selectRow')) {
-    fwrite(STDERR, "Cadence requires php-gtk4 with Gtk\\CssProvider support built with libadwaita 1.5 or later.\n");
+    fwrite(STDERR, "Cadence requires php-gtk4 with Gtk\\CssProvider and Gtk\\Overflow support built with libadwaita 1.5 or later.\n");
     exit(1);
 }
 
