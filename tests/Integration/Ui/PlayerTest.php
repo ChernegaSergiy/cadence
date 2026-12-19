@@ -171,6 +171,16 @@ final class PlayerTest extends TestCase
             }
 
             $player = new Player($window, $tracks);
+            $notices = new class extends Adw\ToastOverlay {
+                public array $titles = [];
+
+                public function addToast(Adw\Toast $toast): void
+                {
+                    $this->titles[] = $toast->getTitle();
+                }
+            };
+            (new ReflectionProperty($player, 'notices'))->setValue($player, $notices);
+
             $audio = $this->value($player, 'audio');
             $command = new ReflectionMethod($player, 'command');
             $select = new ReflectionMethod($player, 'select');
@@ -180,6 +190,7 @@ final class PlayerTest extends TestCase
             $command->invoke($player, 'toggle');
             self::assertSame(['first'], $audio->starts);
             $command->invoke($player, 'toggle');
+            self::assertSame('Audio output disconnected', array_shift($notices->titles));
             $command->invoke($player, 'forward');
             self::assertSame(10.0, $audio->elapsed);
             $command->invoke($player, 'rewind');
@@ -204,7 +215,9 @@ final class PlayerTest extends TestCase
             self::assertSame('second', end($audio->starts));
             ($audio->tick)(true, null);
             ($audio->tick)(false, 'Decode failure');
+            self::assertSame('Decode failure', array_shift($notices->titles));
             $select->invoke($player, 2, [0, 1, 2]);
+            self::assertSame('Missing track', array_shift($notices->titles));
             self::assertCount(6, $audio->starts);
             $window->emit('close-request');
             self::assertTrue($audio->closed);
