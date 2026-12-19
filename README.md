@@ -2,7 +2,7 @@
 
 <img src="assets/logo-squircle.svg" alt="Codance" width="160" height="160" />
 
-# Codance
+# Codance Music
 
 [![Latest Stable Version](https://img.shields.io/packagist/v/chernegasergiy/codance.svg?label=Packagist&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
 [![Total Downloads](https://img.shields.io/packagist/dt/chernegasergiy/codance.svg?label=Downloads&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
