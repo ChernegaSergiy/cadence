@@ -6,10 +6,49 @@ namespace Cadence\Tests\Integration\Audio;
 
 use Cadence\Audio\Audio;
 use FFI;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 final class AudioTest extends TestCase
 {
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testMissingPlaybackPlugin(): void
+    {
+        // GStreamer reads the plugin paths only once per process.
+        putenv('GST_PLUGIN_SYSTEM_PATH_1_0=');
+        putenv('GST_PLUGIN_PATH_1_0=');
+        $registry = sys_get_temp_dir() . '/cadence-registry-' . bin2hex(random_bytes(8));
+        putenv("GST_REGISTRY_1_0=$registry");
+
+        try {
+            $audio = new Audio();
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('GStreamer playbin is missing');
+            $audio->start(__FILE__);
+        } finally {
+            if (is_file($registry)) {
+                unlink($registry);
+            }
+        }
+    }
+
+    public function testOpeningADirectoryReleasesTheFailedPipeline(): void
+    {
+        $audio = new Audio();
+        try {
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('Could not open audio output');
+            $audio->start(__DIR__);
+        } finally {
+            self::assertFalse($audio->loaded());
+            self::assertFalse($audio->playing);
+            $audio->shutdown();
+        }
+    }
+
     public function testSilentPlaybackSeekingEndOfStreamAndDecodeError(): void
     {
         $audio = new Audio();
