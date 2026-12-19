@@ -7,6 +7,7 @@ use Cadence\Audio\DemoAudio;
 use Cadence\Playback\Favorites;
 use Cadence\Playback\Queue;
 use Cadence\Ui\Pages\Browse;
+use Cadence\Ui\Pages\Collection;
 use Cadence\Ui\Pages\Search;
 use Gtk;
 use Throwable;
@@ -17,6 +18,7 @@ class Player
     private Adw\OverlaySplitView $split;
     private SongList $songs;
     private Browse $browse;
+    private Collection $collection;
     private Search $search;
     private array $tabs = [];
     private Adw\WindowTitle $heading;
@@ -80,6 +82,7 @@ class Player
         $this->heading = new Adw\WindowTitle();
         $this->browse = new Browse($tracks, $this->heading, $this->open(...));
         $this->search = new Search($tracks, $this->songs);
+        $this->collection = new Collection($tracks, $this->heading, $this->songs, $this->select(...));
         $header->setTitleWidget($this->heading);
         $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn() =>
             $this->split->setShowSidebar(!$this->split->getShowSidebar())));
@@ -127,29 +130,7 @@ class Player
             $clamp->tightening_threshold = 460;
             $body->append($this->full);
         } elseif ($ids !== null) {
-            $t = $this->tracks[$ids[0]];
-            $summary = box(true, 12, 8);
-            $summary->append(cover($t['cover'], 184));
-            $meta = box(true, 12);
-            $meta->setHalign(Gtk\Align::CENTER);
-            $this->heading->setSubtitle(($name === $t['artist'] ? 'Artist collection' : $t['artist']).' · '.countLabel($ids, 'song'));
-            $actions = box(false, 8);
-            $play = new Gtk\Button('Play all');
-            $play->addCssClass('suggested-action');
-            $play->addCssClass('pill');
-            $play->connect('clicked', fn() => $this->select($ids[0], $ids));
-            $actions->append($play);
-            $shuffle = new Gtk\Button('Shuffle');
-            $shuffle->addCssClass('pill');
-            $shuffle->connect('clicked', function () use ($ids) {
-                shuffle($ids);
-                $this->select($ids[0], $ids);
-            });
-            $actions->append($shuffle);
-            $meta->append($actions);
-            $summary->append($meta);
-            $body->append($summary);
-            $this->songs->append($body, $ids);
+            $this->collection->build($body, $name, $ids);
         } elseif ($name === 'Search') {
             $this->search->build($body);
         } elseif ($name === 'Albums' || $name === 'Artists') {
