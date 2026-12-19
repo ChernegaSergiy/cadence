@@ -159,7 +159,7 @@ final class Transport extends Gtk\Box
         $this->artist->setText($track['artist'].($this->large ? ' · '.$track['album'] : ''));
         if ($this->cover !== $track['cover']) {
             $this->cover = $track['cover'];
-            $this->art->file = __DIR__.'/../art/'.$this->cover.'.svg';
+            $this->art->file = __DIR__.'/../resources/art/'.$this->cover.'.svg';
         }
     }
 

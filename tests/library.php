@@ -9,7 +9,7 @@ function check(bool $condition, string $message): void
 $demo = library(null);
 check(count($demo) === 24, 'Expected 24 demo tracks');
 foreach ($demo as $song) {
-    check(is_file(__DIR__ . '/../art/' . $song['cover'] . '.svg'), 'Missing cover');
+    check(is_file(__DIR__ . '/../resources/art/' . $song['cover'] . '.svg'), 'Missing cover');
 }
 
 $root = sys_get_temp_dir().'/cadence-'.bin2hex(random_bytes(8));
