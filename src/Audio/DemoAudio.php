@@ -9,7 +9,9 @@ final class DemoAudio
     public static function path(int $id): string
     {
         $dir = __DIR__ . '/../../.cache';
-        if (!is_dir($dir) && !mkdir($dir, 0700, true)) throw new RuntimeException('Cannot create audio cache');
+        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+            throw new RuntimeException('Cannot create audio cache');
+        }
         $file = "$dir/$id.wav";
         if (is_file($file)) return $file;
         $rate = 16000;
