@@ -39,8 +39,9 @@ final class TransportTest extends TestCase
         $app = new Adw\Application(null, Gio\ApplicationFlags::NON_UNIQUE);
         $wide = new Adw\Breakpoint('min-width: 801px');
         $expected = [$wide, $compact, $wide];
+        $failure = null;
 
-        $app->connect('activate', function ($app) use ($transport, $compact, $metadata, $repeat, $wide, &$expected) {
+        $app->connect('activate', function ($app) use ($transport, $compact, $metadata, $repeat, $wide, &$expected, &$failure) {
             $window = new Adw\ApplicationWindow($app);
             $window->setSizeRequest(960, 200);
             $window->setContent($transport);
@@ -51,25 +52,31 @@ final class TransportTest extends TestCase
 
             $window->connect('notify::current-breakpoint', function ($window) use (
                 &$expected,
+                &$failure,
                 $wide,
                 $metadata,
                 $repeat,
                 $app
             ) {
-                $active = array_shift($expected);
-                self::assertTrue($window->current_breakpoint === $active, 'Unexpected breakpoint transition');
+                try {
+                    $active = array_shift($expected);
+                    self::assertTrue($window->current_breakpoint === $active, 'Unexpected breakpoint transition');
 
-                $visible = $active === $wide;
-                self::assertTrue($metadata->getVisible() === $visible, 'Incorrect metadata visibility');
-                self::assertTrue($repeat->getVisible() === $visible, 'Incorrect repeat button visibility');
+                    $visible = $active === $wide;
+                    self::assertTrue($metadata->getVisible() === $visible, 'Incorrect metadata visibility');
+                    self::assertTrue($repeat->getVisible() === $visible, 'Incorrect repeat button visibility');
 
-                if (!$expected) {
-                    $app->quit();
-                    return;
+                    if ($expected) {
+                        $window->setSizeRequest($visible ? 380 : 960, 200);
+                        $window->setDefaultSize($visible ? 600 : 960, 300);
+                    }
+                } catch (\Throwable $error) {
+                    $failure = $error;
+                } finally {
+                    if ($failure !== null || !$expected) {
+                        $app->quit();
+                    }
                 }
-
-                $window->setSizeRequest($visible ? 380 : 960, 200);
-                $window->setDefaultSize($visible ? 600 : 960, 300);
             });
 
             $window->setDefaultSize(960, 300);
@@ -85,6 +92,10 @@ final class TransportTest extends TestCase
             $app->run();
         } finally {
             pcntl_alarm(0);
+        }
+
+        if ($failure !== null) {
+            throw $failure;
         }
 
         self::assertTrue(!$expected, 'Incomplete breakpoint transitions');
