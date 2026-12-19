@@ -4,8 +4,6 @@
 
 # Codance
 
-*A small desktop music player built with PHP, GTK 4 and libadwaita.*
-
 [![Latest Stable Version](https://img.shields.io/packagist/v/chernegasergiy/codance.svg?label=Packagist&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
 [![Total Downloads](https://img.shields.io/packagist/dt/chernegasergiy/codance.svg?label=Downloads&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
 [![License](https://img.shields.io/packagist/l/chernegasergiy/codance.svg?label=Licence&logo=open-source-initiative)](https://packagist.org/packages/chernegasergiy/codance)
@@ -18,7 +16,7 @@
 
 </div>
 
-Browse a local collection or try eight illustrated demo albums with 24 short, synthesized tracks.
+A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a local collection or try eight illustrated demo albums with 24 short, synthesized tracks.
 
 ![The album library with the player dock](docs/screenshots/albums.png)
 
