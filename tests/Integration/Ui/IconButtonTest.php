@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui;
+namespace Codance\Tests\Integration\Ui;
 
-use Cadence\Ui\IconButton;
+use Codance\Ui\IconButton;
 use PHPUnit\Framework\TestCase;
 
 final class IconButtonTest extends TestCase
 {
-    public function testClickInvokesActionOnce(): void
+    public function testClickInvokesActionOnce() : void
     {
         self::assertTrue(\Adw\init());
         $clicks = 0;

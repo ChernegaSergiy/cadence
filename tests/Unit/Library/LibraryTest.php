@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Unit\Library;
+namespace Codance\Tests\Unit\Library;
 
-use Cadence\Library\Library;
+use Codance\Library\Library;
 use PHPUnit\Framework\TestCase;
 
 final class LibraryTest extends TestCase
 {
-    public function testEveryDemoTrackHasArtwork(): void
+    public function testEveryDemoTrackHasArtwork() : void
     {
         $demo = Library::load(null);
         self::assertCount(24, $demo);
@@ -19,9 +19,9 @@ final class LibraryTest extends TestCase
         }
     }
 
-    public function testScanningDirectoriesAndAliases(): void
+    public function testScanningDirectoriesAndAliases() : void
     {
-        $root = sys_get_temp_dir() . '/cadence-' . bin2hex(random_bytes(8));
+        $root = sys_get_temp_dir() . '/codance-' . bin2hex(random_bytes(8));
         $album = $root . '/Тріо/First Light';
         mkdir($album, 0700, true);
         $files = ['10 Song.flac', '2 Song.WAV', 'notes.txt'];
@@ -42,7 +42,7 @@ final class LibraryTest extends TestCase
             }
 
             $flat = Library::load($album);
-            self::assertTrue($flat[0]['artist'] === 'Local music', 'Flat folder fallback failed');
+            self::assertTrue('Local music' === $flat[0]['artist'], 'Flat folder fallback failed');
             self::assertTrue(Library::scan($album . '/') === $flat, 'Trailing slash changed track metadata');
 
             $cwd = getcwd();

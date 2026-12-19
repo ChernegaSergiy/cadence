@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui;
+namespace Codance\Tests\Integration\Ui;
 
 use Adw;
-use Cadence\Audio\Audio;
-use Cadence\Ui\AlbumCover;
-use Cadence\Ui\Stylesheet;
-use Cadence\Ui\Transport;
+use Codance\Audio\Audio;
+use Codance\Ui\AlbumCover;
+use Codance\Ui\Stylesheet;
+use Codance\Ui\Transport;
 use Gio;
 use Gtk;
 use PHPUnit\Framework\TestCase;
 
 final class TransportTest extends TestCase
 {
-    private static function controls(Gtk\Widget $parent): array
+    private static function controls(Gtk\Widget $parent) : array
     {
         $result = [];
 
@@ -32,7 +32,7 @@ final class TransportTest extends TestCase
         Adw\Breakpoint $compact,
         Gtk\Image $art,
         Gtk\ToggleButton $repeat
-    ): void {
+    ) : void {
         $metadata = $art->getNextSibling();
         self::assertTrue($metadata instanceof Gtk\Box, 'Missing track metadata');
 
@@ -73,7 +73,7 @@ final class TransportTest extends TestCase
                 } catch (\Throwable $error) {
                     $failure = $error;
                 } finally {
-                    if ($failure !== null || !$expected) {
+                    if (null !== $failure || ! $expected) {
                         $app->quit();
                     }
                 }
@@ -94,14 +94,14 @@ final class TransportTest extends TestCase
             pcntl_alarm(0);
         }
 
-        if ($failure !== null) {
+        if (null !== $failure) {
             throw $failure;
         }
 
-        self::assertTrue(!$expected, 'Incomplete breakpoint transitions');
+        self::assertTrue(! $expected, 'Incomplete breakpoint transitions');
     }
 
-    public function testLoadingSeekingAndCompactLayout(): void
+    public function testLoadingSeekingAndCompactLayout() : void
     {
         self::assertTrue(Adw\init());
         Stylesheet::load();
@@ -129,7 +129,7 @@ final class TransportTest extends TestCase
             $size = $large ? 290 : 46;
             self::assertTrue($art instanceof Gtk\Image && $art->pixel_size === $size, 'Unexpected cover size');
             self::assertTrue(
-                $art->hasCssClass('album-cover') && $art->overflow === Gtk\Overflow::HIDDEN,
+                $art->hasCssClass('album-cover') && Gtk\Overflow::HIDDEN === $art->overflow,
                 'Cover must clip to its CSS corners'
             );
 
@@ -138,11 +138,11 @@ final class TransportTest extends TestCase
                 $children,
                 fn ($w) => $w instanceof Gtk\Scale && $w->getAdjustment() !== $volume
             ));
-            self::assertTrue($loader->getVisible() && !$slider->getVisible(), 'Expected loading state');
+            self::assertTrue($loader->getVisible() && ! $slider->getVisible(), 'Expected loading state');
 
             $play = current(array_filter(
                 $children,
-                fn ($w) => $w instanceof Gtk\Button && $w->icon_name === 'media-playback-pause-symbolic'
+                fn ($w) => $w instanceof Gtk\Button && 'media-playback-pause-symbolic' === $w->icon_name
             ));
             self::assertTrue($play instanceof Gtk\Button, 'Missing pause button');
 
@@ -158,14 +158,14 @@ final class TransportTest extends TestCase
             $audio->elapsed = 1800;
             $transport->sync($audio, false, 0.5);
 
-            self::assertTrue(!$loader->getVisible() && $slider->getVisible(), 'Expected seek control');
-            self::assertTrue($slider->getValue() === 0.25 && !$actions, 'Timer must not seek');
+            self::assertTrue(! $loader->getVisible() && $slider->getVisible(), 'Expected seek control');
+            self::assertTrue(0.25 === $slider->getValue() && ! $actions, 'Timer must not seek');
             self::assertTrue(in_array($play, self::controls($transport), true), 'Play button was rebuilt');
 
             $slider->setValue(0.5);
             self::assertTrue($actions === [['seek', 0.5]], 'Expected one user seek');
 
-            if (!$large) {
+            if (! $large) {
                 self::checkCompactLayout($transport, $bp, $art, $find(Gtk\ToggleButton::class));
             }
         }

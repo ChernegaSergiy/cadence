@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui\Pages;
+namespace Codance\Tests\Integration\Ui\Pages;
 
-use Cadence\Ui\Pages\Browse;
+use Codance\Ui\Pages\Browse;
 use Gtk;
 use PHPUnit\Framework\TestCase;
 
 final class BrowseTest extends TestCase
 {
-    public function testAlbumKeysAndArtistNavigation(): void
+    public function testAlbumKeysAndArtistNavigation() : void
     {
         self::assertTrue(\Adw\init());
         $tracks = [
@@ -41,7 +41,7 @@ final class BrowseTest extends TestCase
         self::assertSame(["A\nB", [0, 2], true], $selection);
     }
 
-    private function cardButtons(Gtk\Widget $parent): array
+    private function cardButtons(Gtk\Widget $parent) : array
     {
         $buttons = [];
         for ($child = $parent->getFirstChild(); $child; $child = $child->getNextSibling()) {

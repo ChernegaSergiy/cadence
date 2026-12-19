@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Playback;
+namespace Codance\Playback;
 
 /** The play order and the track that is current in it. */
 final class Queue

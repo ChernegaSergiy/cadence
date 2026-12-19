@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Unit\Audio;
+namespace Codance\Tests\Unit\Audio;
 
-use Cadence\Audio\Audio;
+use Codance\Audio\Audio;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 final class AudioTest extends TestCase
 {
-    public function testIdleControlsDoNotRequireANativePipeline(): void
+    public function testIdleControlsDoNotRequireANativePipeline() : void
     {
         $audio = (new ReflectionClass(Audio::class))->newInstanceWithoutConstructor();
         $audio->toggle();

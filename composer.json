@@ -1,5 +1,5 @@
 {
-    "name": "chernegasergiy/cadence",
+    "name": "chernegasergiy/codance",
     "description": "Desktop music player for browsing and playing local audio collections with GTK 4 and libadwaita.",
     "type": "project",
     "license": "LicenseRef-CSSM-Unlimited-2.0",
@@ -19,12 +19,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Cadence\\": "src/"
+            "Codance\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Cadence\\Tests\\": "tests/"
+            "Codance\\Tests\\": "tests/"
         }
     },
     "scripts": {

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui;
+namespace Codance\Tests\Integration\Ui;
 
-use Cadence\Ui\AlbumCover;
+use Codance\Ui\AlbumCover;
 use PHPUnit\Framework\TestCase;
 
 final class AlbumCoverTest extends TestCase
 {
-    public function testChangingArtworkPreservesSizeAndClipping(): void
+    public function testChangingArtworkPreservesSizeAndClipping() : void
     {
         self::assertTrue(\Adw\init());
         $cover = new AlbumCover(0, 156);

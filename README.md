@@ -1,10 +1,10 @@
-# Cadence
+# Codance
 
-[![Latest Stable Version](https://img.shields.io/packagist/v/chernegasergiy/cadence.svg?label=Packagist&logo=packagist)](https://packagist.org/packages/chernegasergiy/cadence)
-[![Total Downloads](https://img.shields.io/packagist/dt/chernegasergiy/cadence.svg?label=Downloads&logo=packagist)](https://packagist.org/packages/chernegasergiy/cadence)
-[![License](https://img.shields.io/packagist/l/chernegasergiy/cadence.svg?label=Licence&logo=open-source-initiative)](https://packagist.org/packages/chernegasergiy/cadence)
-[![PHP Unit Tests](https://github.com/ChernegaSergiy/cadence/actions/workflows/phpunit.yml/badge.svg)](https://github.com/ChernegaSergiy/cadence/actions/workflows/phpunit.yml)
-[![Test Coverage](https://img.shields.io/codecov/c/github/ChernegaSergiy/cadence?label=Test%20Coverage&logo=codecov)](https://app.codecov.io/gh/ChernegaSergiy/cadence)
+[![Latest Stable Version](https://img.shields.io/packagist/v/chernegasergiy/codance.svg?label=Packagist&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
+[![Total Downloads](https://img.shields.io/packagist/dt/chernegasergiy/codance.svg?label=Downloads&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
+[![License](https://img.shields.io/packagist/l/chernegasergiy/codance.svg?label=Licence&logo=open-source-initiative)](https://packagist.org/packages/chernegasergiy/codance)
+[![PHP Unit Tests](https://github.com/ChernegaSergiy/codance/actions/workflows/phpunit.yml/badge.svg)](https://github.com/ChernegaSergiy/codance/actions/workflows/phpunit.yml)
+[![Test Coverage](https://img.shields.io/codecov/c/github/ChernegaSergiy/codance?label=Test%20Coverage&logo=codecov)](https://app.codecov.io/gh/ChernegaSergiy/codance)
 
 A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a local collection or try eight illustrated demo albums with 24 short, synthesized tracks.
 
@@ -20,7 +20,7 @@ A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a loca
 
 ## Run
 
-Cadence requires Linux, PHP CLI 8.1 or later, [Composer](https://getcomposer.org/) and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) 0.2.0 or later built with GTK 4.10+ and libadwaita 1.5+. For audio, enable PHP FFI for the CLI and install GStreamer with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
+Codance requires Linux, PHP CLI 8.1 or later, [Composer](https://getcomposer.org/) and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) 0.2.0 or later built with GTK 4.10+ and libadwaita 1.5+. For audio, enable PHP FFI for the CLI and install GStreamer with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
 
 Install the extension with [PIE](https://github.com/php/pie) if needed. Verify that the CLI loads it before installing dependencies.
 
@@ -38,13 +38,13 @@ composer start
 composer start -- "$HOME/Music"
 ```
 
-You can also run `./cadence` or `php main.php` with the same arguments.
+You can also run `./codance` or `php main.php` with the same arguments.
 
 ### Local extension builds
 
 Follow the [php-gtk4 build instructions](https://github.com/ChernegaSergiy/php-gtk4#building-from-source) through `make` using the development headers for GTK 4.10+ and libadwaita 1.5+. Skip `sudo make install` and use the absolute path to the resulting `modules/gtk4.so` in the commands below.
 
-To use a local build, add an INI file to a dedicated directory and export its path in the shell where you run Composer, Cadence and PHPUnit. The leading colon preserves PHP's default configuration directory.
+To use a local build, add an INI file to a dedicated directory and export its path in the shell where you run Composer, Codance and PHPUnit. The leading colon preserves PHP's default configuration directory.
 
 ```sh
 mkdir -p .local/php.d
@@ -60,7 +60,7 @@ composer install
 - Click the cover in the bottom bar to open **Now playing**. Drag the position slider to seek or use the ten-second skip buttons. Open the speaker menu for volume and toggle repeat to loop the current track.
 - Open the three-dot menu on a song to play it next or view its album. In **Play queue**, the same menu also removes queued tracks.
 - Star songs to add them to **Favorites**. The two sample playlists split the collection into alternating tracks.
-- Use the magnifying glass to search titles, albums and artists. The information button opens the native **About Cadence** dialog.
+- Use the magnifying glass to search titles, albums and artists. The information button opens the native **About Codance** dialog.
 
 | Album | Now Playing |
 | :---: | :---: |
@@ -76,17 +76,17 @@ At 800 pixels wide or less the sidebar becomes an overlay. The transport stays c
 
 ## Local files and scope
 
-Cadence scans MP3, FLAC, M4A, Ogg, Opus and WAV files recursively. Organize files as `Artist/Album/Track.ext` for the best labels. This prototype derives titles from file names and assigns artwork from its bundled illustrations. It does not read embedded metadata. Favorites and the queue last for the current session. Demo audio is generated on first play and cached in `.cache/`. Music files stay untouched.
+Codance scans MP3, FLAC, M4A, Ogg, Opus and WAV files recursively. Organize files as `Artist/Album/Track.ext` for the best labels. This prototype derives titles from file names and assigns artwork from its bundled illustrations. It does not read embedded metadata. Favorites and the queue last for the current session. Demo audio is generated on first play and cached in `.cache/`. Music files stay untouched.
 
 The `.album-cover` rule in [style.css](resources/style.css) sets the corner radius to 5.5% of the cover size.
 
 The library remains browsable without the audio backend.
 
-![About Cadence](docs/screenshots/about.png)
+![About Codance](docs/screenshots/about.png)
 
 ## Testing
 
-Cadence uses PHPUnit 10.5. Tests mirror the source directories under `tests/Unit/` and `tests/Integration/`. For example, `src/Playback/Queue.php` is covered by `tests/Unit/Playback/QueueTest.php`.
+Codance uses PHPUnit 10.5. Tests mirror the source directories under `tests/Unit/` and `tests/Integration/`. For example, `src/Playback/Queue.php` is covered by `tests/Unit/Playback/QueueTest.php`.
 
 Install development dependencies with `composer install`. When using a local extension build, keep `PHP_INI_SCAN_DIR` exported so isolated PHPUnit processes inherit the same configuration.
 

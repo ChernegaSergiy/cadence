@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui;
+namespace Codance\Tests\Integration\Ui;
 
-use Cadence\Library\Library;
-use Cadence\Playback\Favorites;
-use Cadence\Playback\Queue;
-use Cadence\Ui\SongList;
+use Codance\Library\Library;
+use Codance\Playback\Favorites;
+use Codance\Playback\Queue;
+use Codance\Ui\SongList;
 use Gtk;
 use PHPUnit\Framework\TestCase;
 
 final class SongListTest extends TestCase
 {
-    public function testRowsMenusAndStaleQueueActions(): void
+    public function testRowsMenusAndStaleQueueActions() : void
     {
         self::assertTrue(\Adw\init());
         $tracks = Library::demo();
@@ -30,7 +30,7 @@ final class SongListTest extends TestCase
             $tracks,
             $favorites,
             $queue,
-            static function () use (&$loaded): bool {
+            static function () use (&$loaded) : bool {
                 return $loaded;
             },
             static function () use (&$page) {
@@ -95,10 +95,10 @@ final class SongListTest extends TestCase
         self::assertInstanceOf(\Adw\StatusPage::class, $list->getNextSibling());
     }
 
-    private function find(Gtk\Widget $parent, string $type, ?string $cssClass = null): ?Gtk\Widget
+    private function find(Gtk\Widget $parent, string $type, ?string $cssClass = null) : ?Gtk\Widget
     {
         for ($child = $parent->getFirstChild(); $child; $child = $child->getNextSibling()) {
-            if ($child instanceof $type && ($cssClass === null || $child->hasCssClass($cssClass))) {
+            if ($child instanceof $type && (null === $cssClass || $child->hasCssClass($cssClass))) {
                 return $child;
             }
 

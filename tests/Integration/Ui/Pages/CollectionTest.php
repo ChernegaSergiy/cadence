@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui\Pages;
+namespace Codance\Tests\Integration\Ui\Pages;
 
-use Cadence\Library\Library;
-use Cadence\Playback\Favorites;
-use Cadence\Playback\Queue;
-use Cadence\Ui\Pages\Collection;
-use Cadence\Ui\SongList;
+use Codance\Library\Library;
+use Codance\Playback\Favorites;
+use Codance\Playback\Queue;
+use Codance\Ui\Pages\Collection;
+use Codance\Ui\SongList;
 use Gtk;
 use PHPUnit\Framework\TestCase;
 
 final class CollectionTest extends TestCase
 {
-    public function testSelfTitledAlbumAndArtistHaveDifferentSubtitles(): void
+    public function testSelfTitledAlbumAndArtistHaveDifferentSubtitles() : void
     {
         self::assertTrue(\Adw\init());
         $tracks = Library::demo();

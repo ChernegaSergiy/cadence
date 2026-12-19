@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Unit\Playback;
+namespace Codance\Tests\Unit\Playback;
 
-use Cadence\Playback\Favorites;
+use Codance\Playback\Favorites;
 use PHPUnit\Framework\TestCase;
 
 final class FavoritesTest extends TestCase
 {
-    public function testFavoritesKeepStarOrderAndExcludeUnknownTracks(): void
+    public function testFavoritesKeepStarOrderAndExcludeUnknownTracks() : void
     {
         $favorites = new Favorites([4, 0]);
         self::assertTrue($favorites->has(4));

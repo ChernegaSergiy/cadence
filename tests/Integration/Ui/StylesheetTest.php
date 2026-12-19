@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Ui;
+namespace Codance\Tests\Integration\Ui;
 
-use Cadence\Ui\Stylesheet;
+use Codance\Ui\Stylesheet;
 use PHPUnit\Framework\TestCase;
 
 final class StylesheetTest extends TestCase
 {
-    public function testBundledStylesheetLoadsOnDefaultDisplay(): void
+    public function testBundledStylesheetLoadsOnDefaultDisplay() : void
     {
         self::assertTrue(\Adw\init());
         Stylesheet::load();

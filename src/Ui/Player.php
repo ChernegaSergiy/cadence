@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Ui;
+namespace Codance\Ui;
 
 use Adw;
-use Cadence\Audio\Audio;
-use Cadence\Audio\DemoAudio;
-use Cadence\Playback\Favorites;
-use Cadence\Playback\Queue;
-use Cadence\Ui\Pages\Browse;
-use Cadence\Ui\Pages\Collection;
-use Cadence\Ui\Pages\Search;
+use Codance\Audio\Audio;
+use Codance\Audio\DemoAudio;
+use Codance\Playback\Favorites;
+use Codance\Playback\Queue;
+use Codance\Ui\Pages\Browse;
+use Codance\Ui\Pages\Collection;
+use Codance\Ui\Pages\Search;
 use Gtk;
 use Throwable;
 
@@ -78,7 +78,7 @@ class Player
 
         $header->packEnd(new IconButton(
             'help-about',
-            'About Cadence',
+            'About Codance',
             fn () => (new AboutDialog())->present($this->window)
         ));
         $header->packEnd(new IconButton('system-search', 'Search', fn () => $this->open('Search')));

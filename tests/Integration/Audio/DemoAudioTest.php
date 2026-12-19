@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Cadence\Tests\Integration\Audio;
+namespace Codance\Tests\Integration\Audio;
 
-use Cadence\Audio\DemoAudio;
+use Codance\Audio\DemoAudio;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 final class DemoAudioTest extends TestCase
 {
-    public function testGeneratedWaveformAndCacheReuse(): void
+    public function testGeneratedWaveformAndCacheReuse() : void
     {
-        $dir = sys_get_temp_dir() . '/cadence-' . bin2hex(random_bytes(8));
+        $dir = sys_get_temp_dir() . '/codance-' . bin2hex(random_bytes(8));
         try {
             $file = DemoAudio::path(0, $dir);
             $wav = file_get_contents($file);
@@ -34,9 +34,9 @@ final class DemoAudioTest extends TestCase
         }
     }
 
-    public function testFailedRenameCleansUpTemporaryFile(): void
+    public function testFailedRenameCleansUpTemporaryFile() : void
     {
-        $dir = sys_get_temp_dir() . '/cadence-' . bin2hex(random_bytes(8));
+        $dir = sys_get_temp_dir() . '/codance-' . bin2hex(random_bytes(8));
         mkdir("$dir/1.wav", 0700, true);
         try {
             $this->expectException(RuntimeException::class);
