@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="assets/logo-squircle.svg" alt="Codance" width="160" height="160" />
+
 # Codance
+
+*A small desktop music player built with PHP, GTK 4 and libadwaita.*
 
 [![Latest Stable Version](https://img.shields.io/packagist/v/chernegasergiy/codance.svg?label=Packagist&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
 [![Total Downloads](https://img.shields.io/packagist/dt/chernegasergiy/codance.svg?label=Downloads&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
@@ -6,7 +12,13 @@
 [![PHP Unit Tests](https://github.com/ChernegaSergiy/codance/actions/workflows/phpunit.yml/badge.svg)](https://github.com/ChernegaSergiy/codance/actions/workflows/phpunit.yml)
 [![Test Coverage](https://img.shields.io/codecov/c/github/ChernegaSergiy/codance?label=Test%20Coverage&logo=codecov)](https://app.codecov.io/gh/ChernegaSergiy/codance)
 
-A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a local collection or try eight illustrated demo albums with 24 short, synthesized tracks.
+[Features](#features) · [Run](#run) · [Listening](#listening) · [Testing](#testing) · [Contributing](#contributing) · [License](#license)
+
+---
+
+</div>
+
+Browse a local collection or try eight illustrated demo albums with 24 short, synthesized tracks.
 
 ![The album library with the player dock](docs/screenshots/albums.png)
 
