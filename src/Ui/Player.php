@@ -4,6 +4,7 @@ namespace Cadence\Ui;
 use Adw;
 use Cadence\Audio\Audio;
 use Cadence\Audio\DemoAudio;
+use Cadence\Playback\Favorites;
 use Cadence\Playback\Queue;
 use Gtk;
 use Throwable;
@@ -20,13 +21,13 @@ class Player
     private Adw\Breakpoint $compact;
     private array $history = [];
     private Gtk\Button $back;
-    private array $favorites = [0, 4, 6, 12, 19];
+    private Favorites $favorites;
     private Queue $queue;
 
     public function __construct(private Adw\ApplicationWindow $window, private array $tracks)
     {
         $this->queue = new Queue(array_keys($tracks));
-        if ($tracks[0]['path'] !== null) $this->favorites = [];
+        $this->favorites = new Favorites($tracks[0]['path'] === null ? [0, 4, 6, 12, 19] : []);
         $this->split = new Adw\OverlaySplitView();
         $this->split->setMinSidebarWidth(210);
         $this->split->setMaxSidebarWidth(220);
@@ -190,7 +191,7 @@ class Player
         } else {
             $ids = match ($name) {
                 'Play queue' => $this->queue->ids(),
-                'Favorites' => array_values(array_intersect($this->favorites, array_keys($this->tracks))),
+                'Favorites' => $this->favorites->among(array_keys($this->tracks)),
                 'Slow mornings' => array_keys(array_filter($this->tracks, fn($id) => $id % 2 === 0, ARRAY_FILTER_USE_KEY)),
                 'Late nights' => array_keys(array_filter($this->tracks, fn($id) => $id % 2 === 1, ARRAY_FILTER_USE_KEY)),
                 default => array_keys($this->tracks)
@@ -237,11 +238,10 @@ class Player
             $star->addCssClass('flat');
             $star->addCssClass('circular');
             $star->setTooltipText('Favorite');
-            $star->setActive(in_array($id, $this->favorites, true));
+            $star->setActive($this->favorites->has($id));
             $star->setIconName($star->getActive() ? 'starred-symbolic' : 'non-starred-symbolic');
             $star->connect('toggled', function ($star) use ($id) {
-                $this->favorites = array_values(array_diff($this->favorites, [$id]));
-                if ($star->getActive()) $this->favorites[] = $id;
+                $this->favorites->set($id, $star->getActive());
                 $star->setIconName($star->getActive() ? 'starred-symbolic' : 'non-starred-symbolic');
                 if ($this->location[0] === 'Favorites') $this->open('Favorites', null, false);
             });
