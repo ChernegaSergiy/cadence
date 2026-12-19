@@ -1,5 +1,7 @@
 # Cadence
 
+[![PHP Unit Tests](https://github.com/ChernegaSergiy/cadence/actions/workflows/phpunit.yml/badge.svg)](https://github.com/ChernegaSergiy/cadence/actions/workflows/phpunit.yml)
+
 A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a local collection or try eight illustrated demo albums with 24 short, synthesized tracks.
 
 ![The album library with the player dock](docs/screenshots/albums.png)
