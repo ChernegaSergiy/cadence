@@ -10,7 +10,7 @@
 [![PHP Unit Tests](https://github.com/ChernegaSergiy/codance/actions/workflows/phpunit.yml/badge.svg)](https://github.com/ChernegaSergiy/codance/actions/workflows/phpunit.yml)
 [![Test Coverage](https://img.shields.io/codecov/c/github/ChernegaSergiy/codance?label=Test%20Coverage&logo=codecov)](https://app.codecov.io/gh/ChernegaSergiy/codance)
 
-[Features](#features) · [Run](#run) · [Listening](#listening) · [Testing](#testing) · [Contributing](#contributing) · [License](#license)
+[Features](#features) · [Run](#run) · [Listening](#listening) · [Testing](#testing) · [Contributing](#contributing)
 
 ---
 
