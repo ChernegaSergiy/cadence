@@ -45,7 +45,7 @@ final class Library
             $title = pathinfo($path, PATHINFO_FILENAME);
             $album = basename(dirname($path));
             $artist = dirname($path) === $folder ? 'Local music' : basename(dirname($path, 2));
-            $cover = crc32($album . $artist) % 8;
+            $cover = crc32($album . $artist) & 7;
             $tracks[] = compact('title', 'artist', 'album', 'cover', 'path');
         }
         usort($tracks, fn($a, $b) => strnatcasecmp($a['path'], $b['path']));
