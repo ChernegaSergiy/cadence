@@ -22,6 +22,11 @@
             "Cadence\\": "src/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Cadence\\Tests\\": "tests/"
+        }
+    },
     "scripts": {
         "start": "./cadence",
         "test": [
