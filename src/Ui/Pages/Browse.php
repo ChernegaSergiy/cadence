@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cadence\Ui\Pages;
+
+use Adw;
+use Cadence\Ui\AlbumCover;
+use Cadence\Ui\CountFormatter;
+use Cadence\Ui\EllipsizedLabel;
+use Closure;
+use Gtk;
+
+/** The album and artist grids. */
+final class Browse
+{
+    public function __construct(private array $tracks, private Adw\WindowTitle $heading, private Closure $open) {}
+
+    public function build(Gtk\Box $body, string $name) : void
+    {
+        $groups = [];
+
+        foreach ($this->tracks as $id => $t) {
+            $key = 'Albums' === $name ? serialize([$t['artist'], $t['album']]) : $t['artist'];
+            $groups[$key][] = $id;
+        }
+
+        $this->heading->setSubtitle(CountFormatter::format(count($groups), 'Albums' === $name ? 'album' : 'artist')
+            . ' · ' . CountFormatter::format(count($this->tracks), 'song'));
+
+        $flow = new Gtk\FlowBox();
+        $flow->setSelectionMode(Gtk\SelectionMode::NONE);
+        $flow->setHomogeneous(true);
+        $flow->setMinChildrenPerLine(1);
+        $flow->setMaxChildrenPerLine(5);
+        $flow->setRowSpacing(16);
+        $flow->setColumnSpacing(8);
+        $body->append($flow);
+
+        foreach ($groups as $group) {
+            $t = $this->tracks[$group[0]];
+            $title = 'Albums' === $name ? $t['album'] : $t['artist'];
+
+            $card = new Gtk\Box(Gtk\Orientation::VERTICAL, 4);
+            $card->append(new AlbumCover($t['cover'], 156));
+
+            $caption = new EllipsizedLabel($title, 'heading');
+            $caption->setMarginTop(5);
+            $caption->setXalign(0.5);
+            $card->append($caption);
+
+            $subtitle = new EllipsizedLabel('Albums' === $name ? $t['artist'] : CountFormatter::format(count($group), 'song'), 'dim-label');
+            $subtitle->setXalign(0.5);
+            $card->append($subtitle);
+
+            $button = new Gtk\Button();
+            $button->setChild($card);
+            $button->addCssClass('flat');
+            $button->connect('clicked', fn () => ($this->open)($title, $group, isArtist: 'Artists' === $name));
+            $flow->append($button);
+        }
+    }
+}
