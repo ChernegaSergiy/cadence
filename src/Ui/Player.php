@@ -7,6 +7,7 @@ use Cadence\Audio\DemoAudio;
 use Cadence\Playback\Favorites;
 use Cadence\Playback\Queue;
 use Cadence\Ui\Pages\Browse;
+use Cadence\Ui\Pages\Search;
 use Gtk;
 use Throwable;
 
@@ -16,6 +17,7 @@ class Player
     private Adw\OverlaySplitView $split;
     private SongList $songs;
     private Browse $browse;
+    private Search $search;
     private array $tabs = [];
     private Adw\WindowTitle $heading;
     private Gtk\ListBox $sidebar;
@@ -77,6 +79,7 @@ class Player
         $header = new Adw\HeaderBar();
         $this->heading = new Adw\WindowTitle();
         $this->browse = new Browse($tracks, $this->heading, $this->open(...));
+        $this->search = new Search($tracks, $this->songs);
         $header->setTitleWidget($this->heading);
         $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn() =>
             $this->split->setShowSidebar(!$this->split->getShowSidebar())));
@@ -148,21 +151,7 @@ class Player
             $body->append($summary);
             $this->songs->append($body, $ids);
         } elseif ($name === 'Search') {
-            $entry = new Gtk\SearchEntry();
-            $entry->placeholder_text = 'Songs, artists or albums';
-            $body->append($entry);
-            $results = box(true);
-            $body->append($results);
-            $entry->connect('search-changed', function ($entry) use ($results) {
-                while ($child = $results->getFirstChild()) $results->remove($child);
-                $q = trim($entry->getText());
-                $find = function_exists('mb_stripos') ? 'mb_stripos' : 'stripos';
-                $matches = array_filter($this->tracks, fn($t) =>
-                    $find($t['title'].' '.$t['artist'].' '.$t['album'], $q) !== false);
-                $this->songs->append($results, array_keys($matches));
-            });
-            $this->songs->append($results, array_keys($this->tracks));
-            $entry->grabFocus();
+            $this->search->build($body);
         } elseif ($name === 'Albums' || $name === 'Artists') {
             $this->browse->build($body, $name);
         } else {
