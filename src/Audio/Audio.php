@@ -50,7 +50,7 @@ final class Audio
                 $ended = false;
 
                 if ($this->pipeline && ($this->playing || ! $this->length)) {
-                    $out = FFI::new('int64_t');
+                    $out = $this->gst->new('int64_t');
 
                     // GST_FORMAT_TIME uses nanoseconds. Poll on the GTK main thread.
                     if ($this->gst->gst_element_query_position($this->pipeline, 3, FFI::addr($out))) {

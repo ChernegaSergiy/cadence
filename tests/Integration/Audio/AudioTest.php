@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cadence\Tests\Integration\Audio;
+
+use Cadence\Audio\Audio;
+use FFI;
+use PHPUnit\Framework\TestCase;
+
+final class AudioTest extends TestCase
+{
+    public function testSilentPlaybackSeekingEndOfStreamAndDecodeError(): void
+    {
+        $audio = new Audio();
+        $audio->volume(0);
+        $ended = false;
+        $error = null;
+        $audio->watch(static function ($finished, $message) use (&$ended, &$error) {
+            $ended = $ended || $finished;
+            $error ??= $message;
+        });
+
+        $file = tempnam(sys_get_temp_dir(), 'cadence-');
+        try {
+            // Three seconds of mono PCM silence, without using the user's library.
+            $header = pack('a4Va4a4VvvVVvva4V', 'RIFF', 48036, 'WAVE', 'fmt ', 16,
+                1, 1, 8000, 16000, 2, 16, 'data', 48000);
+            file_put_contents($file, $header . str_repeat("\0", 48000));
+            $audio->start($file);
+            self::assertTrue($audio->playing);
+            $this->waitUntil(static fn () => $audio->length > 0);
+            self::assertEqualsWithDelta(3.0, $audio->length, 0.01);
+
+            $audio->toggle();
+            self::assertFalse($audio->playing);
+            $audio->seek(-10);
+            self::assertSame(0.0, $audio->elapsed);
+            $audio->seek(2.8);
+            self::assertEqualsWithDelta(2.8, $audio->elapsed, 0.01);
+            $audio->toggle();
+            $this->waitUntil(static function () use (&$ended) {
+                return $ended;
+            });
+            self::assertFalse($audio->loaded());
+            self::assertNull($error);
+
+            file_put_contents($file, 'invalid audio');
+            $audio->start($file);
+            $this->waitUntil(static function () use (&$error) {
+                return null !== $error;
+            });
+            self::assertStringContainsString('Cannot play', $error);
+            self::assertFalse($audio->loaded());
+        } finally {
+            $audio->shutdown();
+            unlink($file);
+        }
+    }
+
+    private function waitUntil(callable $ready): void
+    {
+        $glib = FFI::cdef('int g_main_context_iteration(void *, int);', 'libglib-2.0.so.0');
+        $deadline = microtime(true) + 8;
+        while (!$ready() && microtime(true) < $deadline) {
+            $glib->g_main_context_iteration(null, 0);
+            usleep(10000);
+        }
+        self::assertTrue($ready(), 'GStreamer did not report the expected state');
+    }
+}
