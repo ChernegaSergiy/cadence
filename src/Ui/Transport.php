@@ -1,5 +1,10 @@
 <?php
+namespace Cadence\Ui;
+
+use Adw;
 use Cadence\Audio\Audio;
+use Closure;
+use Gtk;
 
 /** A persistent controller. Updating a track only changes values, never the layout. */
 final class Transport extends Gtk\Box
@@ -160,7 +165,7 @@ final class Transport extends Gtk\Box
         $this->artist->setText($track['artist'].($this->large ? ' · '.$track['album'] : ''));
         if ($this->cover !== $track['cover']) {
             $this->cover = $track['cover'];
-            $this->art->file = __DIR__.'/../resources/art/'.$this->cover.'.svg';
+            $this->art->file = __DIR__.'/../../resources/art/'.$this->cover.'.svg';
         }
     }
 

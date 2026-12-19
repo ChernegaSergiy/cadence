@@ -1,4 +1,9 @@
 <?php
+namespace Cadence\Ui;
+
+use Adw;
+use Gtk;
+
 function icon(string $name, string $tip, callable $action): Gtk\Button
 {
     $button = new Gtk\Button();
@@ -42,14 +47,14 @@ function label(string $text, string $style = ''): Gtk\Label
 function loadCoverStyles(): void
 {
     $provider = new Gtk\CssProvider();
-    $provider->loadFromPath(__DIR__.'/../resources/style.css');
+    $provider->loadFromPath(__DIR__.'/../../resources/style.css');
     $provider->addToDisplay();
 }
 
 function cover(int $index, int $size): Gtk\Image
 {
     $image = new Gtk\Image();
-    $image->file = __DIR__ . "/../resources/art/$index.svg";
+    $image->file = __DIR__ . "/../../resources/art/$index.svg";
     $image->setPixelSize($size);
     $image->setHalign(Gtk\Align::CENTER);
     $image->setValign(Gtk\Align::CENTER);

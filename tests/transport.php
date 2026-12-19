@@ -12,10 +12,10 @@ namespace Cadence\Audio {
 
 namespace {
 use Cadence\Audio\Audio;
+use Cadence\Ui\Transport;
+use function Cadence\Ui\loadCoverStyles;
 
 require __DIR__.'/../src/autoload.php';
-require __DIR__.'/../src/ui.php';
-require __DIR__.'/../src/Transport.php';
 
 function check(bool $ok, string $message): void
 {

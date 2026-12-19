@@ -8,19 +8,17 @@ if (!class_exists(Gtk\CssProvider::class) ||
     exit(1);
 }
 
-require __DIR__ . '/src/Transport.php';
 require __DIR__ . '/src/autoload.php';
-require __DIR__ . '/src/Player.php';
-require __DIR__ . '/src/ui.php';
 
 use Cadence\Library\Library;
+use Cadence\Ui\Player;
 
 $folder = isset($argv[1]) ? realpath($argv[1]) : null;
 if ($folder !== null && (!$folder || !is_dir($folder))) exit("Choose a music directory.\n");
 $tracks = Library::load($folder);
 if (!$tracks) exit("No audio files found.\n");
 $app = new Adw\Application('io.github.ChernegaSergiy.Cadence');
-$app->connect('startup', 'loadCoverStyles');
+$app->connect('startup', 'Cadence\\Ui\\loadCoverStyles');
 $app->connect('activate', function ($app) use ($tracks) {
     $window = new Adw\ApplicationWindow($app);
     $window->setTitle('Cadence');

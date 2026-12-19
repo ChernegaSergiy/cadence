@@ -1,6 +1,12 @@
 <?php
+namespace Cadence\Ui;
+
+use Adw;
 use Cadence\Audio\Audio;
 use Cadence\Audio\DemoAudio;
+use Gtk;
+use Throwable;
+use WeakReference;
 
 class Player
 {
