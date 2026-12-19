@@ -41,12 +41,12 @@ final class Queue
         $this->ids = array_values(array_diff($this->ids, [$id]));
     }
 
-    /** Returns false when the end is reached and wrapping is off. */
+    /** Returns false when either boundary is crossed and wrapping is off. */
     public function step(int $delta, bool $wrap = true): bool
     {
         $index = array_search($this->current, $this->ids) + $delta;
         $count = count($this->ids);
-        if (!$wrap && $index >= $count) return false;
+        if (!$wrap && ($index < 0 || $index >= $count)) return false;
         $this->current = $this->ids[($index + $count) % $count];
         return true;
     }

@@ -10,6 +10,7 @@ function check(bool $condition, string $message): void
 
 $queue = new Queue([0, 1, 2, 3]);
 check($queue->current() === 0, 'The first track must be current');
+check(!$queue->step(-1, false) && $queue->current() === 0, 'Stepping back from the first track must stop without wrapping');
 
 check($queue->step(1) && $queue->current() === 1, 'Step forward failed');
 check($queue->step(-1) && $queue->step(-1) && $queue->current() === 3, 'Backward step must wrap');
