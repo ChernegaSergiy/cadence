@@ -4,6 +4,7 @@
 [![Total Downloads](https://img.shields.io/packagist/dt/chernegasergiy/cadence.svg?label=Downloads&logo=packagist)](https://packagist.org/packages/chernegasergiy/cadence)
 [![License](https://img.shields.io/packagist/l/chernegasergiy/cadence.svg?label=Licence&logo=open-source-initiative)](https://packagist.org/packages/chernegasergiy/cadence)
 [![PHP Unit Tests](https://github.com/ChernegaSergiy/cadence/actions/workflows/phpunit.yml/badge.svg)](https://github.com/ChernegaSergiy/cadence/actions/workflows/phpunit.yml)
+[![Test Coverage](https://img.shields.io/codecov/c/github/ChernegaSergiy/cadence?label=Test%20Coverage&logo=codecov)](https://app.codecov.io/gh/ChernegaSergiy/cadence)
 
 A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a local collection or try eight illustrated demo albums with 24 short, synthesized tracks.
 
