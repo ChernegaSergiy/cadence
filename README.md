@@ -4,6 +4,8 @@
 
 # Codance Music Player
 
+*Browse, organize and play your local music collection.*
+
 [![Latest Stable Version](https://img.shields.io/packagist/v/chernegasergiy/codance.svg?label=Packagist&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
 [![Total Downloads](https://img.shields.io/packagist/dt/chernegasergiy/codance.svg?label=Downloads&logo=packagist)](https://packagist.org/packages/chernegasergiy/codance)
 [![License](https://img.shields.io/packagist/l/chernegasergiy/codance.svg?label=Licence&logo=open-source-initiative)](https://packagist.org/packages/chernegasergiy/codance)
