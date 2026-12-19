@@ -36,6 +36,7 @@ final class Library
     public static function scan(string $folder): array
     {
         $tracks = [];
+        if ($folder !== '') $folder = realpath($folder) ?: $folder;
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS),
             RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD);
         foreach ($files as $file) {

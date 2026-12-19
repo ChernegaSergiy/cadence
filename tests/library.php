@@ -23,7 +23,20 @@ try {
     $music = Library::load($root);
     check(array_column($music, 'title') === ['2 Song', '10 Song'], 'File type filtering or ordering failed');
     check($music[0]['artist'] === 'Тріо' && $music[0]['album'] === 'First Light', 'Wrong folder metadata');
-    check(Library::load($album)[0]['artist'] === 'Local music', 'Flat folder fallback failed');
+    $flat = Library::load($album);
+    check($flat[0]['artist'] === 'Local music', 'Flat folder fallback failed');
+    check(Library::scan($album.'/') === $flat, 'Trailing slash changed track metadata');
+
+    $cwd = getcwd();
+    check(chdir($root), 'Cannot enter test directory');
+    try {
+        check(Library::scan('Тріо/First Light') === $flat, 'Relative path changed track metadata');
+        check(symlink($album, $root.'/alias'), 'Cannot create test symlink');
+        check(Library::scan($root.'/alias') === $flat, 'Symlink changed track metadata');
+    } finally {
+        if (is_link($root.'/alias')) unlink($root.'/alias');
+        chdir($cwd);
+    }
     echo "Library checks passed\n";
 } finally {
     foreach ($files as $file) unlink("$album/$file");
