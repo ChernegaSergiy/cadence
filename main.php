@@ -9,13 +9,13 @@ if (!class_exists(Gtk\CssProvider::class) ||
     !method_exists(Gtk\ListBox::class, 'selectRow')) {
     fwrite(
         STDERR,
-        "Cadence requires php-gtk4 with Gtk\\CssProvider and Gtk\\Overflow support built with libadwaita 1.5 or later.\n"
+        "Codance requires php-gtk4 with Gtk\\CssProvider and Gtk\\Overflow support built with libadwaita 1.5 or later.\n"
     );
     exit(1);
 }
 
 if (!is_file(__DIR__ . '/vendor/autoload.php')) {
-    fwrite(STDERR, "Run composer install in the Cadence directory before starting the player.\n");
+    fwrite(STDERR, "Run composer install in the Codance directory before starting the player.\n");
     exit(1);
 }
 
@@ -41,7 +41,7 @@ $app = new Adw\Application('io.github.ChernegaSergiy.Codance');
 $app->connect('startup', Stylesheet::load(...));
 $app->connect('activate', function ($app) use ($tracks) {
     $window = new Adw\ApplicationWindow($app);
-    $window->setTitle('Cadence');
+    $window->setTitle('Codance');
     $window->setDefaultSize(1120, 780);
 
     new Player($window, $tracks);

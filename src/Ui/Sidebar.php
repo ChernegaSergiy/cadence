@@ -19,7 +19,7 @@ final class Sidebar
     {
         $side = new Adw\ToolbarView();
         $bar = new Adw\HeaderBar();
-        $bar->setTitleWidget(new EllipsizedLabel('Cadence', 'heading'));
+        $bar->setTitleWidget(new EllipsizedLabel('Codance', 'heading'));
         $bar->setShowEndTitleButtons(false);
         $side->addTopBar($bar);
 

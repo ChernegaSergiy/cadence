@@ -78,7 +78,7 @@ class Player
 
         $header->packEnd(new IconButton(
             'help-about',
-            'About Cadence',
+            'About Codance',
             fn () => (new AboutDialog())->present($this->window)
         ));
         $header->packEnd(new IconButton('system-search', 'Search', fn () => $this->open('Search')));
