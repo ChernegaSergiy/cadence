@@ -43,10 +43,12 @@ final class PlayerTest extends TestCase
         self::assertTrue(Adw\init());
         $app = new Adw\Application(null, Gio\ApplicationFlags::NON_UNIQUE);
         $failure = null;
-        $app->connect('activate', static function ($app) use ($check, &$failure) {
+        $checkRan = false;
+        $app->connect('activate', static function ($app) use ($check, &$failure, &$checkRan) {
             $window = new Adw\ApplicationWindow($app);
             try {
                 $check($window);
+                $checkRan = true;
             } catch (\Throwable $error) {
                 $failure = $error;
             } finally {
@@ -59,6 +61,8 @@ final class PlayerTest extends TestCase
         if ($failure) {
             throw $failure;
         }
+
+        self::assertTrue($checkRan, 'The application did not run the window check.');
     }
 
     public function testNavigationAndHistory(): void
