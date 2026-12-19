@@ -27,13 +27,31 @@ final class BrowseTest extends TestCase
         $body = new Gtk\Box();
         $browse->build($body, 'Albums');
         self::assertSame('3 albums · 3 songs', $heading->getSubtitle());
-        $body->getFirstChild()->getFirstChild()->getFirstChild()->emit('clicked');
+        $cards = $this->cardButtons($body);
+        self::assertCount(3, $cards);
+        $cards[0]->emit('clicked');
         self::assertSame(['C', [0], false], $selection);
 
         $body = new Gtk\Box();
         $browse->build($body, 'Artists');
         self::assertSame('2 artists · 3 songs', $heading->getSubtitle());
-        $body->getFirstChild()->getFirstChild()->getFirstChild()->emit('clicked');
+        $cards = $this->cardButtons($body);
+        self::assertCount(2, $cards);
+        $cards[0]->emit('clicked');
         self::assertSame(["A\nB", [0, 2], true], $selection);
+    }
+
+    private function cardButtons(Gtk\Widget $parent): array
+    {
+        $buttons = [];
+        for ($child = $parent->getFirstChild(); $child; $child = $child->getNextSibling()) {
+            if ($child instanceof Gtk\Button) {
+                $buttons[] = $child;
+            } else {
+                array_push($buttons, ...$this->cardButtons($child));
+            }
+        }
+
+        return $buttons;
     }
 }
