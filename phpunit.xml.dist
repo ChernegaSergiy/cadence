@@ -18,9 +18,9 @@
         </include>
     </source>
     <php>
-        <env name="GSETTINGS_BACKEND" value="memory"/>
-        <env name="GTK_A11Y" value="none"/>
-        <env name="GSK_RENDERER" value="cairo"/>
-        <env name="LIBGL_ALWAYS_SOFTWARE" value="1"/>
+        <env name="GSETTINGS_BACKEND" value="memory" force="true"/>
+        <env name="GTK_A11Y" value="none" force="true"/>
+        <env name="GSK_RENDERER" value="cairo" force="true"/>
+        <env name="LIBGL_ALWAYS_SOFTWARE" value="1" force="true"/>
     </php>
 </phpunit>
