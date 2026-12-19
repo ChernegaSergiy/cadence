@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Codance\Ui\Pages;
 
 use Adw;
+use Closure;
 use Codance\Ui\AlbumCover;
 use Codance\Ui\CountFormatter;
 use Codance\Ui\EllipsizedLabel;
-use Closure;
 use Gtk;
 
 /** The album and artist grids. */

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Codance\Ui;
 
 use Adw;
+use Closure;
 use Codance\Playback\Favorites;
 use Codance\Playback\Queue;
-use Closure;
 use Gtk;
 use WeakReference;
 

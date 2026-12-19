@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Codance\Ui\Pages;
 
 use Adw;
+use Closure;
 use Codance\Ui\AlbumCover;
 use Codance\Ui\CountFormatter;
 use Codance\Ui\SongList;
-use Closure;
 use Gtk;
 
 /** One album, one artist or one mix: its summary, the play buttons and the songs. */

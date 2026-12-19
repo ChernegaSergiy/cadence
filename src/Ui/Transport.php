@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Codance\Ui;
 
 use Adw;
-use Codance\Audio\Audio;
 use Closure;
+use Codance\Audio\Audio;
 use Gtk;
 
 /** A persistent controller. Updating a track only changes values, never the layout. */
