@@ -31,6 +31,7 @@ final class LibraryTest extends TestCase
                 touch("$album/$file");
             }
 
+            symlink("$album/missing", "$album/broken.mp3");
             $music = Library::load($root);
             self::assertTrue(array_column($music, 'title') === ['2 Song', '10 Song'], 'File type filtering or ordering failed');
             self::assertTrue($music[0]['artist'] === 'Тріо' && $music[0]['album'] === 'First Light', 'Wrong folder metadata');
@@ -59,6 +60,7 @@ final class LibraryTest extends TestCase
                 chdir($cwd);
             }
         } finally {
+            unlink("$album/broken.mp3");
             foreach ($files as $file) {
                 unlink("$album/$file");
             }
