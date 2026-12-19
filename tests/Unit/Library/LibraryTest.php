@@ -34,7 +34,8 @@ final class LibraryTest extends TestCase
             symlink("$album/missing", "$album/broken.mp3");
             $music = Library::load($root);
             self::assertTrue(array_column($music, 'title') === ['2 Song', '10 Song'], 'File type filtering or ordering failed');
-            self::assertTrue($music[0]['artist'] === 'Тріо' && $music[0]['album'] === 'First Light', 'Wrong folder metadata');
+            self::assertSame('Тріо', $music[0]['artist'], 'Wrong artist metadata');
+            self::assertSame('First Light', $music[0]['album'], 'Wrong album metadata');
 
             foreach ($music as $track) {
                 self::assertContains($track['cover'], range(0, 7));
