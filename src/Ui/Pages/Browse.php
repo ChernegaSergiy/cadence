@@ -17,7 +17,7 @@ final class Browse
     {
         $groups = [];
         foreach ($this->tracks as $id => $t) {
-            $key = $name === 'Albums' ? $t['artist']."\n".$t['album'] : $t['artist'];
+            $key = $name === 'Albums' ? serialize([$t['artist'], $t['album']]) : $t['artist'];
             $groups[$key][] = $id;
         }
         $this->heading->setSubtitle(countLabel($groups, $name === 'Albums' ? 'album' : 'artist')
