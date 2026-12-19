@@ -17,6 +17,7 @@ final class Favorites
     public function set(int $id, bool $starred) : void
     {
         $this->ids = array_values(array_diff($this->ids, [$id]));
+
         if ($starred) {
             $this->ids[] = $id;
         }

@@ -33,9 +33,11 @@ final class Queue
         if ($this->current === $id) {
             return false;
         }
+
         $this->ids = array_values(array_diff($this->ids, [$id]));
         $position = array_search($this->current, $this->ids, true);
         array_splice($this->ids, $position + 1, 0, [$id]);
+
         return true;
     }
 
@@ -49,10 +51,13 @@ final class Queue
     {
         $index = array_search($this->current, $this->ids) + $delta;
         $count = count($this->ids);
+
         if (! $wrap && ($index < 0 || $index >= $count)) {
             return false;
         }
+
         $this->current = $this->ids[($index + $count) % $count];
+
         return true;
     }
 }

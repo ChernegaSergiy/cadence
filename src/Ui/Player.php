@@ -19,15 +19,19 @@ class Player
 {
     private Adw\ToolbarView $view;
     private Adw\OverlaySplitView $split;
+
     private SongList $songs;
     private Browse $browse;
     private Collection $collection;
     private Search $search;
+
     private Adw\WindowTitle $heading;
     private Sidebar $sidebar;
     private Adw\Breakpoint $compact;
+
     private array $history = [];
     private Gtk\Button $back;
+
     private Favorites $favorites;
     private Queue $queue;
 
@@ -35,6 +39,7 @@ class Player
     {
         $this->queue = new Queue(array_keys($tracks));
         $this->favorites = new Favorites(null === $tracks[0]['path'] ? [0, 4, 6, 12, 19] : []);
+
         $this->songs = new SongList(
             $tracks,
             $this->favorites,
@@ -45,32 +50,42 @@ class Player
             $this->select(...),
             $this->notice(...)
         );
+
         $this->split = new Adw\OverlaySplitView();
         $this->split->setMinSidebarWidth(210);
         $this->split->setMaxSidebarWidth(220);
+
         $this->sidebar = new Sidebar($this->open(...));
         $this->split->setSidebar($this->sidebar->view());
+
         $this->view = new Adw\ToolbarView();
         $header = new Adw\HeaderBar();
         $this->heading = new Adw\WindowTitle();
+
         $this->browse = new Browse($tracks, $this->heading, $this->open(...));
         $this->search = new Search($tracks, $this->songs);
         $this->collection = new Collection($tracks, $this->heading, $this->songs, $this->select(...));
+
         $header->setTitleWidget($this->heading);
         $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn () =>
             $this->split->setShowSidebar(! $this->split->getShowSidebar())));
+
         $header->packStart($this->back = icon('go-previous', 'Back', function () {
             if ($this->history) {
                 $this->open(...array_pop($this->history), remember: false);
             }
         }));
+
         $header->packEnd(icon('help-about', 'About Cadence', fn () => about($this->window)));
         $header->packEnd(icon('system-search', 'Search', fn () => $this->open('Search')));
+
         $this->view->addTopBar($header);
         $this->split->setContent($this->view);
+
         $window->setSizeRequest(380, 440);
         $this->compact = new Adw\Breakpoint('max-width: 800px');
         $this->compact->addSetter($this->split, 'collapsed', true);
+
         $this->setupAudio();
         $window->addBreakpoint($this->compact);
         $this->open('Albums');
@@ -81,32 +96,41 @@ class Player
     private function open(string $name, ?array $ids = null, bool $remember = true, bool $isArtist = false) : void
     {
         $location = [$name, $ids, 'isArtist' => $isArtist];
+
         if ($remember && $this->location && $this->location !== $location) {
             $this->history[] = $this->location;
+
             if (count($this->history) > 20) {
                 array_shift($this->history);
             }
         }
+
         $this->location = $location;
         $this->back->setSensitive((bool)$this->history);
         $this->sidebar->select($name);
+
         if ($this->split->getCollapsed()) {
             $this->split->setShowSidebar(false);
         }
+
         $this->heading->setTitle($name);
         $this->heading->setSubtitle('');
+
         if ($parent = $this->full->getParent()) {
             $parent->remove($this->full);
         }
         $this->songs->reset();
+
         $body = box(true, 12, 24);
         $body->setMarginTop(12);
+
         $clamp = new Adw\Clamp();
         $clamp->setMaximumSize(1040);
         $clamp->tightening_threshold = 960;
         $clamp->setChild($body);
         $this->view->setContent(scroll($clamp));
         $this->footer->setVisible('Now playing' !== $name || null !== $ids);
+
         if ('Now playing' === $name && null === $ids) {
             $clamp->setMaximumSize(510);
             $clamp->tightening_threshold = 460;
@@ -121,10 +145,19 @@ class Player
             $ids = match ($name) {
                 'Play queue' => $this->queue->ids(),
                 'Favorites' => $this->favorites->among(array_keys($this->tracks)),
-                'Slow mornings' => array_keys(array_filter($this->tracks, fn ($id) => 0 === $id % 2, ARRAY_FILTER_USE_KEY)),
-                'Late nights' => array_keys(array_filter($this->tracks, fn ($id) => 1 === $id % 2, ARRAY_FILTER_USE_KEY)),
+                'Slow mornings' => array_keys(array_filter(
+                    $this->tracks,
+                    fn ($id) => 0 === $id % 2,
+                    ARRAY_FILTER_USE_KEY
+                )),
+                'Late nights' => array_keys(array_filter(
+                    $this->tracks,
+                    fn ($id) => 1 === $id % 2,
+                    ARRAY_FILTER_USE_KEY
+                )),
                 default => array_keys($this->tracks)
             };
+
             $this->songs->append($body, $ids);
         }
     }
@@ -145,26 +178,36 @@ class Player
         $this->notices->setChild($root);
         $this->window->setContent($this->notices);
 
-        $this->volume = new Gtk\Adjustment(['upper' => 1, 'value' => 0.65,
-            'step-increment' => 0.05, 'page-increment' => 0.1]);
+        $this->volume = new Gtk\Adjustment([
+            'upper' => 1,
+            'value' => 0.65,
+            'step-increment' => 0.05,
+            'page-increment' => 0.1
+        ]);
+
         $this->volume->connect('value-changed', function ($range) {
             $this->audio?->volume($range->getValue());
             $this->update();
         });
+
         $this->dock = new Transport(false, $this->command(...), $this->volume, $this->compact);
         $this->full = new Transport(true, $this->command(...), $this->volume, $this->compact);
+
         $this->footer = box(true);
         $this->footer->append(new Gtk\Separator());
         $this->footer->append($this->dock);
         $root->addBottomBar($this->footer);
+
         try {
             $this->audio = new Audio();
+
             $this->audio->watch(function ($ended, $error) {
                 if ($error) {
                     $this->notice($error);
                     $this->refresh();
                     return;
                 }
+
                 if ($ended) {
                     if ($this->repeat) {
                         $this->start();
@@ -172,16 +215,19 @@ class Player
                         $this->move(1, false);
                     }
                 }
+
                 $this->update();
             });
         } catch (Throwable $error) {
             $this->audio = null;
             $this->notice('Install PHP FFI and GStreamer to enable playback.');
         }
+
         $this->window->connect('close-request', function () {
             $this->audio?->shutdown();
             return false;
         });
+
         $this->refresh();
     }
 
@@ -197,11 +243,15 @@ class Player
             $this->refresh();
             return;
         }
+
         try {
-            $this->audio->start($this->tracks[$this->queue->current()]['path'] ?? DemoAudio::path($this->queue->current()));
+            $this->audio->start(
+                $this->tracks[$this->queue->current()]['path'] ?? DemoAudio::path($this->queue->current())
+            );
         } catch (Throwable $e) {
             $this->notice($e->getMessage());
         }
+
         $this->refresh();
     }
 
@@ -211,11 +261,13 @@ class Player
             $this->start();
             return;
         }
+
         try {
             $this->audio->toggle();
         } catch (Throwable $e) {
             $this->notice($e->getMessage());
         }
+
         $this->update();
     }
 
@@ -225,6 +277,7 @@ class Player
             $this->refresh();
             return;
         }
+
         $this->start();
     }
 
@@ -247,6 +300,7 @@ class Player
             'queue' => $this->open('Play queue'),
             'details' => $this->open('Now playing'),
         };
+
         $this->update();
     }
 
@@ -255,9 +309,11 @@ class Player
         $this->dock->track($this->tracks[$this->queue->current()]);
         $this->full->track($this->tracks[$this->queue->current()]);
         $this->songs->refresh();
+
         if (($this->location[0] ?? '') === 'Play queue') {
             $this->open('Play queue', null, false);
         }
+
         $this->update();
     }
 

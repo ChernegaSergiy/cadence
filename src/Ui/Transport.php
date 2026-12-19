@@ -40,8 +40,10 @@ final class Transport extends Gtk\Box
         $this->title = label('', $large ? 'title-2' : 'heading');
         $this->artist = label('', 'dim-label');
         $this->art = cover(0, $large ? 290 : 46);
+
         $metadata = box(true, 3);
         $metadata->setValign(Gtk\Align::CENTER);
+
         foreach ([$this->title, $this->artist] as $line) {
             $line->setXalign($large ? 0.5 : 0);
             $line->max_width_chars = $large ? 32 : 22;
@@ -51,16 +53,21 @@ final class Transport extends Gtk\Box
 
         $buttons = box(false, $large ? 14 : 6);
         $buttons->setValign(Gtk\Align::CENTER);
+
         if ($large) {
             $buttons->append($this->control('media-seek-backward', 'Rewind 10 seconds', 'rewind'));
         }
+
         $buttons->append($this->control('media-skip-backward', 'Previous song', 'previous'));
+
         $this->play = $this->control('media-playback-start', 'Play or pause', 'toggle');
         $this->play->removeCssClass('flat');
         $this->play->addCssClass('circular');
         $this->play->setSizeRequest($large ? 56 : 42, $large ? 56 : 42);
         $buttons->append($this->play);
+
         $buttons->append($this->control('media-skip-forward', 'Next song', 'next'));
+
         if ($large) {
             $buttons->append($this->control('media-seek-forward', 'Forward 10 seconds', 'forward'));
         }
@@ -70,6 +77,7 @@ final class Transport extends Gtk\Box
         $this->repeat->setTooltipText('Repeat song');
         $this->repeat->addCssClass('flat');
         $this->repeat->connect('clicked', fn ($button) => $command('repeat', $button->getActive()));
+
         $this->volume = $this->volumeMenu($volume);
         $extras = box(false, 4);
         $extras->setValign(Gtk\Align::CENTER);
@@ -78,10 +86,12 @@ final class Transport extends Gtk\Box
         $extras->append($this->control('view-list', 'Play queue', 'queue'));
 
         $timeline = $this->timeline();
+
         if ($large) {
             $this->setValign(Gtk\Align::CENTER);
             $buttons->setHalign(Gtk\Align::CENTER);
             $extras->setHalign(Gtk\Align::CENTER);
+
             $this->append($this->art);
             $this->append($metadata);
             $this->append($timeline);
@@ -91,14 +101,17 @@ final class Transport extends Gtk\Box
             $info = box(false, 12);
             $info->append($this->art);
             $info->append($metadata);
+
             $details = button($info, fn () => $command('details'));
             $details->setTooltipText('Now playing');
+
             $center = new Gtk\CenterBox();
             $center->setStartWidget($details);
             $center->setCenterWidget($buttons);
             $center->setEndWidget($extras);
             $this->append($center);
             $this->append($timeline);
+
             $compact->addSetter($metadata, 'visible', false);
             $compact->addSetter($this->repeat, 'visible', false);
         }
@@ -115,13 +128,16 @@ final class Transport extends Gtk\Box
         $scale->setDrawValue(false);
         $scale->setTooltipText('Volume');
         $scale->setSizeRequest(180, -1);
+
         $popup = new Gtk\Popover();
         $popup->setChild($scale);
+
         $button = new Gtk\MenuButton();
         $button->setTooltipText('Volume');
         $button->setPopover($popup);
         $button->addCssClass('flat');
         $button->setIconName('audio-volume-high-symbolic');
+
         return $button;
     }
 
@@ -129,8 +145,10 @@ final class Transport extends Gtk\Box
     {
         $grid = new Gtk\Grid();
         $grid->setColumnSpacing(6);
+
         $this->elapsed = label('0:00', 'caption');
         $this->duration = label('–:––', 'caption');
+
         foreach ([$this->elapsed, $this->duration] as $label) {
             $label->width_chars = 8;
             $label->max_width_chars = 8;
@@ -138,19 +156,27 @@ final class Transport extends Gtk\Box
             $label->addCssClass('numeric');
             $label->setXalign(0.5);
         }
+
         $grid->attach($this->elapsed, 0, 0);
-        $this->position = new Gtk\Scale(['adjustment' => new Gtk\Adjustment([
-            'upper' => 1, 'step-increment' => 0.01, 'page-increment' => 0.1,
-        ])]);
+
+        $this->position = new Gtk\Scale([
+            'adjustment' => new Gtk\Adjustment([
+                'upper' => 1,
+                'step-increment' => 0.01,
+                'page-increment' => 0.1,
+            ])
+        ]);
         $this->position->setDrawValue(false);
         $this->position->setTooltipText('Seek');
         $this->position->setHexpand(true);
         $this->position->setSizeRequest(60, 34);
+
         $this->position->connect('value-changed', function ($scale) {
             if (! $this->syncing) {
                 ($this->command)('seek', $scale->getValue());
             }
         });
+
         $this->loading = new Gtk\ProgressBar();
         $this->loading->setMarginStart(12);
         $this->loading->setMarginEnd(12);
@@ -158,13 +184,16 @@ final class Transport extends Gtk\Box
         $this->loading->setValign(Gtk\Align::CENTER);
         $this->loading->setVisible(false);
         $this->loading->setHexpand(true);
+
         $slot = box(false);
         $slot->setSizeRequest(60, 34);
         $slot->setValign(Gtk\Align::CENTER);
         $slot->append($this->position);
         $slot->append($this->loading);
+
         $grid->attach($slot, 1, 0);
         $grid->attach($this->duration, 2, 0);
+
         return $grid;
     }
 
@@ -172,6 +201,7 @@ final class Transport extends Gtk\Box
     {
         $this->title->setText($track['title']);
         $this->artist->setText($track['artist'] . ($this->large ? ' · ' . $track['album'] : ''));
+
         if ($this->cover !== $track['cover']) {
             $this->cover = $track['cover'];
             $this->art->file = __DIR__ . '/../../resources/art/' . $this->cover . '.svg';
@@ -181,6 +211,7 @@ final class Transport extends Gtk\Box
     private static function clock(float $seconds) : string
     {
         $s = max(0, (int) $seconds);
+
         return $s >= 3600 ? sprintf('%d:%02d:%02d', intdiv($s, 3600), intdiv($s, 60) % 60, $s % 60)
             : sprintf('%d:%02d', intdiv($s, 60), $s % 60);
     }
@@ -190,30 +221,40 @@ final class Transport extends Gtk\Box
         $length = $audio?->length ?? 0;
         $elapsed = $audio?->elapsed ?? 0;
         $waiting = $audio?->loaded() && $length <= 0;
+
         $current = self::clock($elapsed);
         $total = $length > 0 ? self::clock($length) : '–:––';
+
         if ($this->elapsed->getText() !== $current) {
             $this->elapsed->setText($current);
         }
+
         if ($this->duration->getText() !== $total) {
             $this->duration->setText($total);
         }
+
         $this->position->setVisible(! $waiting);
         $this->position->setSensitive($length > 0);
         $this->loading->setVisible($waiting);
+
         if ($waiting) {
             $this->loading->pulse();
         }
+
         $this->syncing = true;
         $this->position->setValue($length > 0 ? min(1, $elapsed / $length) : 0);
         $this->syncing = false;
+
         $this->repeat->setActive($repeat);
         $symbol = $audio?->playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
+
         if ($this->play->icon_name !== $symbol) {
             $this->play->setIconName($symbol);
         }
+
         $level = $volume <= 0 ? 'muted' : ($volume < 0.4 ? 'low' : ($volume < 0.7 ? 'medium' : 'high'));
         $icon = 'audio-volume-' . $level . '-symbolic';
+
         if ($this->volume->icon_name !== $icon) {
             $this->volume->setIconName($icon);
         }

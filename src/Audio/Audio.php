@@ -15,6 +15,7 @@ final class Audio
     private $bus;
     private $callback;
     private int $timer = 0;
+
     public bool $playing = false;
     public float $elapsed = 0;
     public float $length = 0;
@@ -38,6 +39,7 @@ final class Audio
             unsigned int g_timeout_add(unsigned int, int (*)(void *), void *);
             int g_source_remove(unsigned int);
         C, 'libgstreamer-1.0.so.0');
+
         $this->gst->gst_init(null, null);
     }
 
@@ -46,46 +48,65 @@ final class Audio
         $this->callback = function () use ($tick) {
             try {
                 $ended = false;
+
                 if ($this->pipeline && ($this->playing || ! $this->length)) {
                     $out = FFI::new('int64_t');
+
                     // GST_FORMAT_TIME uses nanoseconds. Poll on the GTK main thread.
                     if ($this->gst->gst_element_query_position($this->pipeline, 3, FFI::addr($out))) {
                         $this->elapsed = $out->cdata / 1e9;
                     }
-                    if ($this->gst->gst_element_query_duration($this->pipeline, 3, FFI::addr($out)) && $out->cdata > 0) {
+
+                    if (
+                        $this->gst->gst_element_query_duration($this->pipeline, 3, FFI::addr($out))
+                        && $out->cdata > 0
+                    ) {
                         $this->length = $out->cdata / 1e9;
                     }
+
                     $msg = $this->gst->gst_bus_pop_filtered($this->bus, 3); // EOS | ERROR
+
                     if ($msg) {
                         $error = null !== $this->gst->gst_message_get_structure($msg);
                         $this->gst->gst_message_unref($msg);
                         $this->stop();
+
                         if ($error) {
-                            throw new RuntimeException('Cannot play this file. Check the GStreamer codecs and audio output.');
+                            throw new RuntimeException(
+                                'Cannot play this file. Check the GStreamer codecs and audio output.'
+                            );
                         }
+
                         $ended = true;
                     }
                 }
+
                 $tick($ended, null);
             } catch (Throwable $e) {
                 $this->stop();
                 $tick(false, $e->getMessage());
             }
+
             return 1;
         };
+
         $this->timer = $this->gst->g_timeout_add(350, $this->callback, null);
     }
 
     public function start(string $file) : void
     {
         $this->stop();
+
         $this->pipeline = $this->gst->gst_element_factory_make('playbin', null);
+
         if (! $this->pipeline) {
             throw new RuntimeException('GStreamer playbin is missing');
         }
+
         $this->bus = $this->gst->gst_element_get_bus($this->pipeline);
         $uri = 'file://' . str_replace('%2F', '/', rawurlencode(realpath($file)));
         $this->gst->g_object_set($this->pipeline, 'uri', $uri, null);
+
         $this->volume($this->volume);
         $this->toggle();
     }
@@ -95,10 +116,12 @@ final class Audio
         if (! $this->pipeline) {
             return;
         }
+
         if (! $this->gst->gst_element_set_state($this->pipeline, $this->playing ? 3 : 4)) {
             $this->stop();
             throw new RuntimeException('Could not open audio output');
         }
+
         $this->playing = ! $this->playing;
     }
 
@@ -112,7 +135,9 @@ final class Audio
         if (! $this->loaded() || ! $this->length) {
             return;
         }
+
         $target = max(0, min($this->length, $this->elapsed + $seconds));
+
         if ($this->gst->gst_element_seek_simple($this->pipeline, 3, 1, (int) ($target * 1e9))) {
             $this->elapsed = $target;
         }
@@ -121,6 +146,7 @@ final class Audio
     public function volume(float $level) : void
     {
         $this->volume = max(0, min(1, $level));
+
         if ($this->pipeline) {
             $this->gst->g_object_set($this->pipeline, 'volume', $this->volume, null);
         }
@@ -134,6 +160,7 @@ final class Audio
             $this->gst->gst_object_unref($this->pipeline);
             $this->pipeline = null;
         }
+
         $this->playing = false;
         $this->elapsed = $this->length = 0;
     }
@@ -143,6 +170,7 @@ final class Audio
         if ($this->timer) {
             $this->gst->g_source_remove($this->timer);
         }
+
         $this->timer = 0;
         $this->stop();
     }
