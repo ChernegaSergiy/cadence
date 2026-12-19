@@ -19,11 +19,11 @@ namespace Cadence\Audio {
 
 namespace {
     use Cadence\Audio\Audio;
+    use Cadence\Ui\AlbumCover;
+    use Cadence\Ui\Stylesheet;
     use Cadence\Ui\Transport;
 
-    use function Cadence\Ui\loadCoverStyles;
-
-    require __DIR__ . '/../src/autoload.php';
+    require __DIR__ . '/../vendor/autoload.php';
 
     function check(bool $ok, string $message): void
     {
@@ -112,7 +112,7 @@ namespace {
         exit(1);
     }
 
-    loadCoverStyles();
+    Stylesheet::load();
 
     foreach ([false, true] as $large) {
         $actions = [];
@@ -130,7 +130,7 @@ namespace {
         $children = controls($transport);
         $find = fn ($type) => current(array_filter($children, fn ($widget) => $widget instanceof $type));
 
-        $art = $find(Gtk\Image::class);
+        $art = $find(AlbumCover::class);
         $size = $large ? 290 : 46;
         check($art instanceof Gtk\Image && $art->pixel_size === $size, 'Unexpected cover size');
         check(

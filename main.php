@@ -14,10 +14,16 @@ if (!class_exists(Gtk\CssProvider::class) ||
     exit(1);
 }
 
-require __DIR__ . '/src/autoload.php';
+if (!is_file(__DIR__ . '/vendor/autoload.php')) {
+    fwrite(STDERR, "Run composer install in the Cadence directory before starting the player.\n");
+    exit(1);
+}
+
+require __DIR__ . '/vendor/autoload.php';
 
 use Cadence\Library\Library;
 use Cadence\Ui\Player;
+use Cadence\Ui\Stylesheet;
 
 $folder = isset($argv[1]) ? realpath($argv[1]) : null;
 
@@ -32,7 +38,7 @@ if (!$tracks) {
 }
 
 $app = new Adw\Application('io.github.ChernegaSergiy.Cadence');
-$app->connect('startup', 'Cadence\\Ui\\loadCoverStyles');
+$app->connect('startup', Stylesheet::load(...));
 $app->connect('activate', function ($app) use ($tracks) {
     $window = new Adw\ApplicationWindow($app);
     $window->setTitle('Cadence');

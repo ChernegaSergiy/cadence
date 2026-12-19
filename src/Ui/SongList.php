@@ -66,7 +66,7 @@ final class SongList
             $row->setSubtitle($track['artist'] . '  ·  ' . $track['album']);
             $row->title_lines = $row->subtitle_lines = 1;
             $row->setActivatable(true);
-            $row->addPrefix(cover($track['cover'], 40));
+            $row->addPrefix(new AlbumCover($track['cover'], 40));
 
             $indicator = new Gtk\Image('audio-volume-high-symbolic');
             $indicator->addCssClass('accent');
@@ -108,7 +108,7 @@ final class SongList
         $menu->addCssClass('flat');
 
         $popup = new Gtk\Popover();
-        $options = box(true, 2);
+        $options = new Gtk\Box(Gtk\Orientation::VERTICAL, 2);
         $popup->setChild($options);
         $menu->setPopover($popup);
 
@@ -149,10 +149,14 @@ final class SongList
         $weak = WeakReference::create($popup);
 
         foreach ($actions as $title => $action) {
-            $options->append(button(label($title), function () use ($weak, $action) {
+            $button = new Gtk\Button();
+            $button->setChild(new EllipsizedLabel($title));
+            $button->addCssClass('flat');
+            $button->connect('clicked', function () use ($weak, $action) {
                 $weak->get()?->popdown();
                 $action();
-            }));
+            });
+            $options->append($button);
         }
 
         return $menu;

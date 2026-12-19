@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Cadence\Ui\Pages;
 
 use Adw;
+use Cadence\Ui\AlbumCover;
+use Cadence\Ui\CountFormatter;
 use Cadence\Ui\SongList;
 use Closure;
 use Gtk;
-use function Cadence\Ui\{box, countLabel, cover};
 
 /** One album, one artist or one mix: its summary, the play buttons and the songs. */
 final class Collection
@@ -24,16 +25,20 @@ final class Collection
     {
         $t = $this->tracks[$ids[0]];
 
-        $summary = box(true, 12, 8);
-        $summary->append(cover($t['cover'], 184));
+        $summary = new Gtk\Box(Gtk\Orientation::VERTICAL, 12);
+        $summary->setMarginStart(8);
+        $summary->setMarginEnd(8);
+        $summary->setMarginTop(8);
+        $summary->setMarginBottom(8);
+        $summary->append(new AlbumCover($t['cover'], 184));
 
-        $meta = box(true, 12);
+        $meta = new Gtk\Box(Gtk\Orientation::VERTICAL, 12);
         $meta->setHalign(Gtk\Align::CENTER);
         $this->heading->setSubtitle(
-            ($isArtist ? 'Artist collection' : $t['artist']) . ' · ' . countLabel($ids, 'song')
+            ($isArtist ? 'Artist collection' : $t['artist']) . ' · ' . CountFormatter::format(count($ids), 'song')
         );
 
-        $actions = box(false, 8);
+        $actions = new Gtk\Box(Gtk\Orientation::HORIZONTAL, 8);
         $play = new Gtk\Button('Play all');
         $play->addCssClass('suggested-action');
         $play->addCssClass('pill');

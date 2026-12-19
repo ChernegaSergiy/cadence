@@ -21,9 +21,8 @@ final class Transport extends Gtk\Box
     private Gtk\ProgressBar $loading;
     private Gtk\ToggleButton $repeat;
     private Gtk\MenuButton $volume;
-    private Gtk\Image $art;
+    private AlbumCover $art;
     private bool $syncing = false;
-    private ?int $cover = null;
 
     public function __construct(
         private bool $large,
@@ -37,11 +36,11 @@ final class Transport extends Gtk\Box
         $this->setMarginTop($large ? 12 : 6);
         $this->setMarginBottom($large ? 12 : 4);
 
-        $this->title = label('', $large ? 'title-2' : 'heading');
-        $this->artist = label('', 'dim-label');
-        $this->art = cover(0, $large ? 290 : 46);
+        $this->title = new EllipsizedLabel('', $large ? 'title-2' : 'heading');
+        $this->artist = new EllipsizedLabel('', 'dim-label');
+        $this->art = new AlbumCover(0, $large ? 290 : 46);
 
-        $metadata = box(true, 3);
+        $metadata = new Gtk\Box(Gtk\Orientation::VERTICAL, 3);
         $metadata->setValign(Gtk\Align::CENTER);
 
         foreach ([$this->title, $this->artist] as $line) {
@@ -51,7 +50,7 @@ final class Transport extends Gtk\Box
             $metadata->append($line);
         }
 
-        $buttons = box(false, $large ? 14 : 6);
+        $buttons = new Gtk\Box(Gtk\Orientation::HORIZONTAL, $large ? 14 : 6);
         $buttons->setValign(Gtk\Align::CENTER);
 
         if ($large) {
@@ -79,7 +78,7 @@ final class Transport extends Gtk\Box
         $this->repeat->connect('clicked', fn ($button) => $command('repeat', $button->getActive()));
 
         $this->volume = $this->volumeMenu($volume);
-        $extras = box(false, 4);
+        $extras = new Gtk\Box(Gtk\Orientation::HORIZONTAL, 4);
         $extras->setValign(Gtk\Align::CENTER);
         $extras->append($this->repeat);
         $extras->append($this->volume);
@@ -98,11 +97,14 @@ final class Transport extends Gtk\Box
             $this->append($buttons);
             $this->append($extras);
         } else {
-            $info = box(false, 12);
+            $info = new Gtk\Box(Gtk\Orientation::HORIZONTAL, 12);
             $info->append($this->art);
             $info->append($metadata);
 
-            $details = button($info, fn () => $command('details'));
+            $details = new Gtk\Button();
+            $details->setChild($info);
+            $details->addCssClass('flat');
+            $details->connect('clicked', fn () => $command('details'));
             $details->setTooltipText('Now playing');
 
             $center = new Gtk\CenterBox();
@@ -119,7 +121,7 @@ final class Transport extends Gtk\Box
 
     private function control(string $symbol, string $hint, string $action) : Gtk\Button
     {
-        return icon($symbol, $hint, fn () => ($this->command)($action));
+        return new IconButton($symbol, $hint, fn () => ($this->command)($action));
     }
 
     private function volumeMenu(Gtk\Adjustment $volume) : Gtk\MenuButton
@@ -146,8 +148,8 @@ final class Transport extends Gtk\Box
         $grid = new Gtk\Grid();
         $grid->setColumnSpacing(6);
 
-        $this->elapsed = label('0:00', 'caption');
-        $this->duration = label('–:––', 'caption');
+        $this->elapsed = new EllipsizedLabel('0:00', 'caption');
+        $this->duration = new EllipsizedLabel('–:––', 'caption');
 
         foreach ([$this->elapsed, $this->duration] as $label) {
             $label->width_chars = 8;
@@ -185,7 +187,7 @@ final class Transport extends Gtk\Box
         $this->loading->setVisible(false);
         $this->loading->setHexpand(true);
 
-        $slot = box(false);
+        $slot = new Gtk\Box(Gtk\Orientation::HORIZONTAL);
         $slot->setSizeRequest(60, 34);
         $slot->setValign(Gtk\Align::CENTER);
         $slot->append($this->position);
@@ -202,10 +204,7 @@ final class Transport extends Gtk\Box
         $this->title->setText($track['title']);
         $this->artist->setText($track['artist'] . ($this->large ? ' · ' . $track['album'] : ''));
 
-        if ($this->cover !== $track['cover']) {
-            $this->cover = $track['cover'];
-            $this->art->file = __DIR__ . '/../../resources/art/' . $this->cover . '.svg';
-        }
+        $this->art->setCover($track['cover']);
     }
 
     private static function clock(float $seconds) : string

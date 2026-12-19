@@ -16,7 +16,9 @@ A small desktop music player built with PHP, GTK 4 and libadwaita. Browse a loca
 
 On Linux, use PHP CLI 8.1 or later and [php-gtk4](https://github.com/ChernegaSergiy/php-gtk4) built with libadwaita 1.5 or later. The interface requires the native `Gtk\CssProvider` and `Gtk\Overflow` bindings introduced in [php-gtk4#3](https://github.com/ChernegaSergiy/php-gtk4/pull/3). For audio, enable PHP FFI for the CLI and install GStreamer 1.0 with playbin, an audio sink and the codecs for your files. PHP mbstring improves case-insensitive search for non-ASCII names.
 
-From the Cadence directory, run the demo or pass a music directory.
+Install [Composer](https://getcomposer.org/) and run `composer install` from the Cadence directory. If you load `gtk4.so` through the launcher instead of `php.ini`, run `composer dump-autoload` to generate the PSR-4 autoloader without installing development tools.
+
+Run the demo or pass a music directory.
 
 ```sh
 ./cadence
@@ -33,6 +35,7 @@ If you need to build the bindings, install PHP development tools, a C compiler, 
 
 ```sh
 (cd ../php-gtk4 && phpize && ./configure --with-gtk4 && make -j4)
+composer dump-autoload
 ./cadence
 ```
 

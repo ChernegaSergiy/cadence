@@ -19,7 +19,7 @@ final class Sidebar
     {
         $side = new Adw\ToolbarView();
         $bar = new Adw\HeaderBar();
-        $bar->setTitleWidget(label('Cadence', 'heading'));
+        $bar->setTitleWidget(new EllipsizedLabel('Cadence', 'heading'));
         $bar->setShowEndTitleButtons(false);
         $side->addTopBar($bar);
 
@@ -52,7 +52,7 @@ final class Sidebar
         ];
 
         foreach ($groups as $title => $items) {
-            $heading = label($title, 'dim-label');
+            $heading = new EllipsizedLabel($title, 'dim-label');
             $heading->addCssClass('caption-heading');
             $heading->setMarginStart(12);
             $heading->setMarginTop(18);
@@ -65,9 +65,13 @@ final class Sidebar
             $list->append($section);
 
             foreach ($items as $name => $symbol) {
-                $row = box(false, 12, 5);
+                $row = new Gtk\Box(Gtk\Orientation::HORIZONTAL, 12);
+                $row->setMarginStart(5);
+                $row->setMarginEnd(5);
+                $row->setMarginTop(5);
+                $row->setMarginBottom(5);
                 $row->append(new Gtk\Image($symbol . '-symbolic'));
-                $row->append(label($name));
+                $row->append(new EllipsizedLabel($name));
 
                 $tab = new Gtk\ListBoxRow();
                 $tab->setChild($row);
@@ -75,7 +79,11 @@ final class Sidebar
             }
         }
 
-        $side->setContent(scroll($list));
+        $scroll = new Gtk\ScrolledWindow();
+        $scroll->setChild($list);
+        $scroll->setPolicy(Gtk\PolicyType::NEVER, Gtk\PolicyType::AUTOMATIC);
+        $scroll->setVexpand(true);
+        $side->setContent($scroll);
         $this->view = $side;
     }
 

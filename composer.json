@@ -20,10 +20,7 @@
     "autoload": {
         "psr-4": {
             "Cadence\\": "src/"
-        },
-        "files": [
-            "src/Ui/widgets.php"
-        ]
+        }
     },
     "scripts": {
         "start": "./cadence",

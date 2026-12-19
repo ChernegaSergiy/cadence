@@ -6,7 +6,6 @@ namespace Cadence\Ui\Pages;
 
 use Cadence\Ui\SongList;
 use Gtk;
-use function Cadence\Ui\box;
 
 /** Live search over titles, artists and albums. */
 final class Search
@@ -19,7 +18,7 @@ final class Search
         $entry->placeholder_text = 'Songs, artists or albums';
         $body->append($entry);
 
-        $results = box(true);
+        $results = new Gtk\Box(Gtk\Orientation::VERTICAL);
         $body->append($results);
 
         $entry->connect('search-changed', function ($entry) use ($results) {

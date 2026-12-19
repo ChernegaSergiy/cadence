@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Cadence\Ui\Pages;
 
 use Adw;
+use Cadence\Ui\AlbumCover;
+use Cadence\Ui\CountFormatter;
+use Cadence\Ui\EllipsizedLabel;
 use Closure;
 use Gtk;
-use function Cadence\Ui\{box, button, countLabel, cover, label};
 
 /** The album and artist grids. */
 final class Browse
@@ -23,8 +25,8 @@ final class Browse
             $groups[$key][] = $id;
         }
 
-        $this->heading->setSubtitle(countLabel($groups, 'Albums' === $name ? 'album' : 'artist')
-            . ' · ' . countLabel($this->tracks, 'song'));
+        $this->heading->setSubtitle(CountFormatter::format(count($groups), 'Albums' === $name ? 'album' : 'artist')
+            . ' · ' . CountFormatter::format(count($this->tracks), 'song'));
 
         $flow = new Gtk\FlowBox();
         $flow->setSelectionMode(Gtk\SelectionMode::NONE);
@@ -39,19 +41,23 @@ final class Browse
             $t = $this->tracks[$group[0]];
             $title = 'Albums' === $name ? $t['album'] : $t['artist'];
 
-            $card = box(true, 4);
-            $card->append(cover($t['cover'], 156));
+            $card = new Gtk\Box(Gtk\Orientation::VERTICAL, 4);
+            $card->append(new AlbumCover($t['cover'], 156));
 
-            $caption = label($title, 'heading');
+            $caption = new EllipsizedLabel($title, 'heading');
             $caption->setMarginTop(5);
             $caption->setXalign(0.5);
             $card->append($caption);
 
-            $subtitle = label('Albums' === $name ? $t['artist'] : countLabel($group, 'song'), 'dim-label');
+            $subtitle = new EllipsizedLabel('Albums' === $name ? $t['artist'] : CountFormatter::format(count($group), 'song'), 'dim-label');
             $subtitle->setXalign(0.5);
             $card->append($subtitle);
 
-            $flow->append(button($card, fn () => ($this->open)($title, $group, isArtist: 'Artists' === $name)));
+            $button = new Gtk\Button();
+            $button->setChild($card);
+            $button->addCssClass('flat');
+            $button->connect('clicked', fn () => ($this->open)($title, $group, isArtist: 'Artists' === $name));
+            $flow->append($button);
         }
     }
 }

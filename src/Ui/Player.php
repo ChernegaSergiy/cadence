@@ -67,17 +67,21 @@ class Player
         $this->collection = new Collection($tracks, $this->heading, $this->songs, $this->select(...));
 
         $header->setTitleWidget($this->heading);
-        $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn () =>
+        $header->packStart(new IconButton('sidebar-show', 'Toggle sidebar', fn () =>
             $this->split->setShowSidebar(! $this->split->getShowSidebar())));
 
-        $header->packStart($this->back = icon('go-previous', 'Back', function () {
+        $header->packStart($this->back = new IconButton('go-previous', 'Back', function () {
             if ($this->history) {
                 $this->open(...array_pop($this->history), remember: false);
             }
         }));
 
-        $header->packEnd(icon('help-about', 'About Cadence', fn () => about($this->window)));
-        $header->packEnd(icon('system-search', 'Search', fn () => $this->open('Search')));
+        $header->packEnd(new IconButton(
+            'help-about',
+            'About Cadence',
+            fn () => (new AboutDialog())->present($this->window)
+        ));
+        $header->packEnd(new IconButton('system-search', 'Search', fn () => $this->open('Search')));
 
         $this->view->addTopBar($header);
         $this->split->setContent($this->view);
@@ -121,14 +125,22 @@ class Player
         }
         $this->songs->reset();
 
-        $body = box(true, 12, 24);
+        $body = new Gtk\Box(Gtk\Orientation::VERTICAL, 12);
+        $body->setMarginStart(24);
+        $body->setMarginEnd(24);
+        $body->setMarginBottom(24);
         $body->setMarginTop(12);
 
         $clamp = new Adw\Clamp();
         $clamp->setMaximumSize(1040);
         $clamp->tightening_threshold = 960;
         $clamp->setChild($body);
-        $this->view->setContent(scroll($clamp));
+
+        $scroll = new Gtk\ScrolledWindow();
+        $scroll->setChild($clamp);
+        $scroll->setPolicy(Gtk\PolicyType::NEVER, Gtk\PolicyType::AUTOMATIC);
+        $scroll->setVexpand(true);
+        $this->view->setContent($scroll);
         $this->footer->setVisible('Now playing' !== $name || null !== $ids);
 
         if ('Now playing' === $name && null === $ids) {
@@ -193,7 +205,7 @@ class Player
         $this->dock = new Transport(false, $this->command(...), $this->volume, $this->compact);
         $this->full = new Transport(true, $this->command(...), $this->volume, $this->compact);
 
-        $this->footer = box(true);
+        $this->footer = new Gtk\Box(Gtk\Orientation::VERTICAL);
         $this->footer->append(new Gtk\Separator());
         $this->footer->append($this->dock);
         $root->addBottomBar($this->footer);
