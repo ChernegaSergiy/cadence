@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title description">
   <title id="title">Codance</title>
-  <desc id="description">Two interlocking musical notes leaning in opposite directions on a midnight blue squircle.</desc>
+  <desc id="description">Two interlocking musical notes leaning in opposite directions on a graphite squircle.</desc>
   <metadata>
     <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
              xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -16,10 +16,10 @@
     </rdf:RDF>
   </metadata>
   <defs>
-    <linearGradient id="midnight" x2="0.2" y2="1">
-      <stop offset="0" stop-color="#47446f"/>
-      <stop offset="0.5" stop-color="#252444"/>
-      <stop offset="1" stop-color="#141631"/>
+    <linearGradient id="graphite" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#374151"/>
+      <stop offset="0.5" stop-color="#242a35"/>
+      <stop offset="1" stop-color="#161a22"/>
     </linearGradient>
     <linearGradient id="mint" x2="0.22" y2="1">
       <stop offset="0" stop-color="#a9fff1"/>
@@ -47,9 +47,8 @@
     <g id="right"><use xlink:href="#note" transform="translate(84 68) rotate(14) scale(3.7) translate(-7.495 -7.995)"/></g>
   </defs>
   <g id="background">
-    <use xlink:href="#shell" fill="#0b0c20"/>
-    <use xlink:href="#shell" fill="#69668e" transform="scale(1 .96875)"/>
-    <use xlink:href="#shell" fill="url(#midnight)" transform="translate(0 6) scale(1 .963)"/>
+    <use xlink:href="#shell" fill="#0c1016"/>
+    <use xlink:href="#shell" fill="url(#graphite)" transform="scale(1 .96875)"/>
   </g>
   <g transform="translate(512 495) scale(8.5) translate(-67.35 -64.8)">
     <use xlink:href="#left" y="3" fill="url(#jade)"/>
