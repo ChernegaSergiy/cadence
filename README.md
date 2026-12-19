@@ -42,6 +42,8 @@ You can also run `./cadence` or `php main.php` with the same arguments.
 
 ### Local extension builds
 
+Follow the [php-gtk4 build instructions](https://github.com/ChernegaSergiy/php-gtk4#building-from-source) through `make` using the development headers for GTK 4.10+ and libadwaita 1.5+. Skip `sudo make install` and use the absolute path to the resulting `modules/gtk4.so` in the commands below.
+
 To use a local build, add an INI file to a dedicated directory and export its path in the shell where you run Composer, Cadence and PHPUnit. The leading colon preserves PHP's default configuration directory.
 
 ```sh
