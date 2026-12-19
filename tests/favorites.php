@@ -16,5 +16,5 @@ check($favorites->among([1, 9]) === [1], 'Unknown tracks must be left out');
 $favorites->set(4, false);
 check(!$favorites->has(4), 'Unstarring failed');
 $favorites->set(1, true);
-check($favorites->has(1), 'Starring twice must keep one entry');
+check($favorites->among([0, 1, 2, 3, 4]) === [0, 1], 'Starring twice must keep one entry');
 echo "Favorites checks passed\n";
