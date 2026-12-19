@@ -172,6 +172,7 @@ class Player
     {
         if (!$this->audio) {
             $this->notice('Playback requires PHP FFI and GStreamer.');
+            $this->refresh();
             return;
         }
         try {
