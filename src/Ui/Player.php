@@ -4,6 +4,7 @@ namespace Cadence\Ui;
 use Adw;
 use Cadence\Audio\Audio;
 use Cadence\Audio\DemoAudio;
+use Cadence\Playback\Queue;
 use Gtk;
 use Throwable;
 use WeakReference;
@@ -20,12 +21,11 @@ class Player
     private array $history = [];
     private Gtk\Button $back;
     private array $favorites = [0, 4, 6, 12, 19];
-    private int $current = 0;
-    private array $queue;
+    private Queue $queue;
 
     public function __construct(private Adw\ApplicationWindow $window, private array $tracks)
     {
-        $this->queue = array_keys($tracks);
+        $this->queue = new Queue(array_keys($tracks));
         if ($tracks[0]['path'] !== null) $this->favorites = [];
         $this->split = new Adw\OverlaySplitView();
         $this->split->setMinSidebarWidth(210);
@@ -189,7 +189,7 @@ class Player
             }
         } else {
             $ids = match ($name) {
-                'Play queue' => $this->queue,
+                'Play queue' => $this->queue->ids(),
                 'Favorites' => array_values(array_intersect($this->favorites, array_keys($this->tracks))),
                 'Slow mornings' => array_keys(array_filter($this->tracks, fn($id) => $id % 2 === 0, ARRAY_FILTER_USE_KEY)),
                 'Late nights' => array_keys(array_filter($this->tracks, fn($id) => $id % 2 === 1, ARRAY_FILTER_USE_KEY)),
@@ -228,7 +228,7 @@ class Player
 
             $indicator = new Gtk\Image('audio-volume-high-symbolic');
             $indicator->addCssClass('accent');
-            $indicator->setVisible($id === $this->current && $this->audio?->loaded());
+            $indicator->setVisible($id === $this->queue->current() && $this->audio?->loaded());
             $this->indicators[$id] = $indicator;
             $row->addSuffix($indicator);
 
@@ -265,13 +265,10 @@ class Player
         $menu->setPopover($popup);
         $actions = [
             'Play next' => function () use ($id) {
-                if ($this->current === $id) {
+                if (!$this->queue->playNext($id)) {
                     $this->notice('This song is already selected');
                     return;
                 }
-                $this->queue = array_values(array_diff($this->queue, [$id]));
-                $position = array_search($this->current, $this->queue, true);
-                array_splice($this->queue, $position + 1, 0, [$id]);
                 $this->notice('Playing next: '.$this->tracks[$id]['title']);
                 if ($this->location[0] === 'Play queue') $this->open('Play queue', null, false);
             },
@@ -282,9 +279,9 @@ class Player
                 $this->open($t['album'], array_keys($album));
             },
         ];
-        if ($this->location[0] === 'Play queue' && $id !== $this->current) {
+        if ($this->location[0] === 'Play queue' && $id !== $this->queue->current()) {
             $actions['Remove from queue'] = function () use ($id) {
-                $this->queue = array_values(array_diff($this->queue, [$id]));
+                $this->queue->remove($id);
                 $this->open('Play queue', null, false);
             };
         }
@@ -363,7 +360,7 @@ class Player
             return;
         }
         try {
-            $this->audio->start($this->tracks[$this->current]['path'] ?? DemoAudio::path($this->current));
+            $this->audio->start($this->tracks[$this->queue->current()]['path'] ?? DemoAudio::path($this->queue->current()));
         } catch (Throwable $e) {
             $this->notice($e->getMessage());
         }
@@ -386,20 +383,16 @@ class Player
 
     private function move(int $delta, bool $wrap = true): void
     {
-        $index = array_search($this->current, $this->queue) + $delta;
-        $count = count($this->queue);
-        if (!$wrap && $index >= $count) {
+        if (!$this->queue->step($delta, $wrap)) {
             $this->refresh();
             return;
         }
-        $this->current = $this->queue[($index + $count) % $count];
         $this->start();
     }
 
     private function select(int $id, array $ids): void
     {
-        $this->current = $id;
-        $this->queue = $ids;
+        $this->queue->play($id, $ids);
         $this->start();
     }
 
@@ -421,10 +414,10 @@ class Player
 
     private function refresh(): void
     {
-        $this->dock->track($this->tracks[$this->current]);
-        $this->full->track($this->tracks[$this->current]);
+        $this->dock->track($this->tracks[$this->queue->current()]);
+        $this->full->track($this->tracks[$this->queue->current()]);
         foreach ($this->indicators as $id => $image) {
-            $image->setVisible($this->current === $id && $this->audio?->loaded());
+            $image->setVisible($this->queue->current() === $id && $this->audio?->loaded());
         }
         if (($this->location[0] ?? '') === 'Play queue') $this->open('Play queue', null, false);
         $this->update();
