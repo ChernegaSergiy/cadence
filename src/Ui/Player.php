@@ -6,6 +6,7 @@ use Cadence\Audio\Audio;
 use Cadence\Audio\DemoAudio;
 use Cadence\Playback\Favorites;
 use Cadence\Playback\Queue;
+use Cadence\Ui\Pages\Browse;
 use Gtk;
 use Throwable;
 
@@ -14,6 +15,7 @@ class Player
     private Adw\ToolbarView $view;
     private Adw\OverlaySplitView $split;
     private SongList $songs;
+    private Browse $browse;
     private array $tabs = [];
     private Adw\WindowTitle $heading;
     private Gtk\ListBox $sidebar;
@@ -74,6 +76,7 @@ class Player
         $this->view = new Adw\ToolbarView();
         $header = new Adw\HeaderBar();
         $this->heading = new Adw\WindowTitle();
+        $this->browse = new Browse($tracks, $this->heading, $this->open(...));
         $header->setTitleWidget($this->heading);
         $header->packStart(icon('sidebar-show', 'Toggle sidebar', fn() =>
             $this->split->setShowSidebar(!$this->split->getShowSidebar())));
@@ -126,7 +129,7 @@ class Player
             $summary->append(cover($t['cover'], 184));
             $meta = box(true, 12);
             $meta->setHalign(Gtk\Align::CENTER);
-            $this->heading->setSubtitle(($name === $t['artist'] ? 'Artist collection' : $t['artist']).' · '.$this->countLabel($ids, 'song'));
+            $this->heading->setSubtitle(($name === $t['artist'] ? 'Artist collection' : $t['artist']).' · '.countLabel($ids, 'song'));
             $actions = box(false, 8);
             $play = new Gtk\Button('Play all');
             $play->addCssClass('suggested-action');
@@ -161,35 +164,7 @@ class Player
             $this->songs->append($results, array_keys($this->tracks));
             $entry->grabFocus();
         } elseif ($name === 'Albums' || $name === 'Artists') {
-            $groups = [];
-            foreach ($this->tracks as $id => $t) {
-                $key = $name === 'Albums' ? $t['artist']."\n".$t['album'] : $t['artist'];
-                $groups[$key][] = $id;
-            }
-            $this->heading->setSubtitle($this->countLabel($groups, $name === 'Albums' ? 'album' : 'artist')
-                .' · '.$this->countLabel($this->tracks, 'song'));
-            $flow = new Gtk\FlowBox();
-            $flow->setSelectionMode(Gtk\SelectionMode::NONE);
-            $flow->setHomogeneous(true);
-            $flow->setMinChildrenPerLine(1);
-            $flow->setMaxChildrenPerLine(5);
-            $flow->setRowSpacing(16);
-            $flow->setColumnSpacing(8);
-            $body->append($flow);
-            foreach ($groups as $group) {
-                $t = $this->tracks[$group[0]];
-                $title = $name === 'Albums' ? $t['album'] : $t['artist'];
-                $card = box(true, 4);
-                $card->append(cover($t['cover'], 156));
-                $caption = label($title, 'heading');
-                $caption->setMarginTop(5);
-                $caption->setXalign(0.5);
-                $card->append($caption);
-                $subtitle = label($name === 'Albums' ? $t['artist'] : $this->countLabel($group, 'song'), 'dim-label');
-                $subtitle->setXalign(0.5);
-                $card->append($subtitle);
-                $flow->append(button($card, fn() => $this->open($title, $group)));
-            }
+            $this->browse->build($body, $name);
         } else {
             $ids = match ($name) {
                 'Play queue' => $this->queue->ids(),
@@ -200,12 +175,6 @@ class Player
             };
             $this->songs->append($body, $ids);
         }
-    }
-
-    private function countLabel(array $items, string $noun): string
-    {
-        $count = count($items);
-        return $count.' '.$noun.($count === 1 ? '' : 's');
     }
 
     private ?Audio $audio = null;

@@ -80,3 +80,9 @@ function scroll(Gtk\Widget $child): Gtk\ScrolledWindow
     $scroll->setVexpand(true);
     return $scroll;
 }
+
+function countLabel(array $items, string $noun): string
+{
+    $count = count($items);
+    return $count.' '.$noun.($count === 1 ? '' : 's');
+}
