@@ -18,7 +18,7 @@ final class IconButtonTest extends TestCase
         });
 
         self::assertTrue($button->hasCssClass('flat'));
-        self::assertSame('Play', $button->getTooltipText());
+        self::assertSame('Play', $button->tooltip_text);
         self::assertSame('media-playback-start-symbolic', $button->icon_name);
         $button->emit('clicked');
         self::assertSame(1, $clicks);
