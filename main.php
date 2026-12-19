@@ -1,8 +1,10 @@
 <?php
-if (!class_exists(Adw\AboutDialog::class) ||
+if (!class_exists(Gtk\CssProvider::class) ||
+    !interface_exists(Gtk\Overflow::class) ||
+    !class_exists(Adw\AboutDialog::class) ||
     !class_exists(Adw\Breakpoint::class) ||
     !method_exists(Gtk\ListBox::class, 'selectRow')) {
-    fwrite(STDERR, "Cadence requires php-gtk4 0.2.0 or later built with libadwaita 1.5 or later.\n");
+    fwrite(STDERR, "Cadence requires php-gtk4 with Gtk\\CssProvider and Gtk\\Overflow support built with libadwaita 1.5 or later.\n");
     exit(1);
 }
 
@@ -17,6 +19,7 @@ if ($folder !== null && (!$folder || !is_dir($folder))) exit("Choose a music dir
 $tracks = library($folder);
 if (!$tracks) exit("No audio files found.\n");
 $app = new Adw\Application('io.github.ChernegaSergiy.Cadence');
+$app->connect('startup', 'loadCoverStyles');
 $app->connect('activate', function ($app) use ($tracks) {
     $window = new Adw\ApplicationWindow($app);
     $window->setTitle('Cadence');
