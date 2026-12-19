@@ -25,11 +25,14 @@ final class SongListTest extends TestCase
             $events[] = $args;
         };
 
+        $loaded = true;
         $songs = new SongList(
             $tracks,
             $favorites,
             $queue,
-            static fn () => true,
+            static function () use (&$loaded): bool {
+                return $loaded;
+            },
             static function () use (&$page) {
                 return $page;
             },
@@ -41,6 +44,15 @@ final class SongListTest extends TestCase
         $songs->append($body, [2, 1, 0]);
         $list = $body->getFirstChild();
         $row = $list->getFirstChild();
+        $indicators = [];
+        for ($item = $row; $item; $item = $item->getNextSibling()) {
+            $indicator = $this->find($item, Gtk\Image::class, 'accent');
+            self::assertInstanceOf(Gtk\Image::class, $indicator);
+            $indicators[] = $indicator;
+        }
+        $visibility = static fn () => array_map(static fn ($image) => $image->getVisible(), $indicators);
+        self::assertSame([false, false, true], $visibility());
+
         $list->emit('row-activated', $row);
         self::assertSame([2, [2, 1, 0]], array_pop($events));
 
@@ -63,6 +75,12 @@ final class SongListTest extends TestCase
         $remove = $album->getNextSibling();
         $queue->step(1);
         $songs->refresh();
+        self::assertSame([true, false, false], $visibility());
+
+        $loaded = false;
+        $songs->refresh();
+        self::assertSame([false, false, false], $visibility());
+
         foreach ([$remove, $next] as $button) {
             $button->emit('clicked');
             self::assertSame(['This song is already selected'], array_pop($events));
@@ -77,14 +95,14 @@ final class SongListTest extends TestCase
         self::assertInstanceOf(\Adw\StatusPage::class, $list->getNextSibling());
     }
 
-    private function find(Gtk\Widget $parent, string $type): ?Gtk\Widget
+    private function find(Gtk\Widget $parent, string $type, ?string $cssClass = null): ?Gtk\Widget
     {
         for ($child = $parent->getFirstChild(); $child; $child = $child->getNextSibling()) {
-            if ($child instanceof $type) {
+            if ($child instanceof $type && ($cssClass === null || $child->hasCssClass($cssClass))) {
                 return $child;
             }
 
-            if ($match = $this->find($child, $type)) {
+            if ($match = $this->find($child, $type, $cssClass)) {
                 return $match;
             }
         }
