@@ -20,12 +20,12 @@ use RuntimeException;
 
 final class PlayerTest extends TestCase
 {
-    private function value(object $object, string $name): mixed
+    private function value(object $object, string $name) : mixed
     {
         return (new ReflectionProperty($object, $name))->getValue($object);
     }
 
-    private function buttons(Gtk\Widget $parent): array
+    private function buttons(Gtk\Widget $parent) : array
     {
         $buttons = [];
         for ($child = $parent->getFirstChild(); $child; $child = $child->getNextSibling()) {
@@ -38,7 +38,7 @@ final class PlayerTest extends TestCase
         return $buttons;
     }
 
-    private function withWindow(callable $check): void
+    private function withWindow(callable $check) : void
     {
         self::assertTrue(Adw\init());
         $app = new Adw\Application(null, Gio\ApplicationFlags::NON_UNIQUE);
@@ -65,7 +65,7 @@ final class PlayerTest extends TestCase
         self::assertTrue($checkRan, 'The application did not run the window check.');
     }
 
-    public function testNavigationAndHistory(): void
+    public function testNavigationAndHistory() : void
     {
         $this->withWindow(function ($window) {
             $player = new Player($window, Library::demo());
@@ -103,10 +103,10 @@ final class PlayerTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testPlaybackEventsAndUnavailableBackend(): void
+    public function testPlaybackEventsAndUnavailableBackend() : void
     {
         // Keep the double local to this process. AudioTest exercises the real native pipeline.
-        $backend = new class {
+        $backend = new class () {
             public static bool $available = true;
             public bool $playing = false;
             public float $elapsed = 0;
@@ -118,46 +118,46 @@ final class PlayerTest extends TestCase
 
             public function __construct()
             {
-                if (!self::$available) {
+                if (! self::$available) {
                     throw new RuntimeException('Audio unavailable');
                 }
             }
 
-            public function watch(callable $tick): void
+            public function watch(callable $tick) : void
             {
                 $this->tick = $tick;
             }
 
-            public function loaded(): bool
+            public function loaded() : bool
             {
                 return $this->playing;
             }
 
-            public function start(string $file): void
+            public function start(string $file) : void
             {
-                if ($file === 'missing') {
+                if ('missing' === $file) {
                     throw new RuntimeException('Missing track');
                 }
                 $this->starts[] = $file;
                 $this->playing = true;
             }
 
-            public function toggle(): void
+            public function toggle() : void
             {
                 throw new RuntimeException('Audio output disconnected');
             }
 
-            public function seek(float $seconds): void
+            public function seek(float $seconds) : void
             {
                 $this->elapsed += $seconds;
             }
 
-            public function volume(float $level): void
+            public function volume(float $level) : void
             {
                 $this->level = $level;
             }
 
-            public function shutdown(): void
+            public function shutdown() : void
             {
                 $this->closed = true;
             }
@@ -171,10 +171,10 @@ final class PlayerTest extends TestCase
             }
 
             $player = new Player($window, $tracks);
-            $notices = new class extends Adw\ToastOverlay {
+            $notices = new class () extends Adw\ToastOverlay {
                 public array $titles = [];
 
-                public function addToast(Adw\Toast $toast): void
+                public function addToast(Adw\Toast $toast) : void
                 {
                     $this->titles[] = $toast->getTitle();
                 }

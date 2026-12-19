@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class StylesheetTest extends TestCase
 {
-    public function testBundledStylesheetLoadsOnDefaultDisplay(): void
+    public function testBundledStylesheetLoadsOnDefaultDisplay() : void
     {
         self::assertTrue(\Adw\init());
         Stylesheet::load();

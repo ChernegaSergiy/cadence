@@ -10,7 +10,7 @@ use RuntimeException;
 
 final class DemoAudioTest extends TestCase
 {
-    public function testCacheCannotReplaceAnExistingFile(): void
+    public function testCacheCannotReplaceAnExistingFile() : void
     {
         $file = tempnam(sys_get_temp_dir(), 'cadence-');
         try {

@@ -10,7 +10,7 @@ use ReflectionClass;
 
 final class AudioTest extends TestCase
 {
-    public function testIdleControlsDoNotRequireANativePipeline(): void
+    public function testIdleControlsDoNotRequireANativePipeline() : void
     {
         $audio = (new ReflectionClass(Audio::class))->newInstanceWithoutConstructor();
         $audio->toggle();

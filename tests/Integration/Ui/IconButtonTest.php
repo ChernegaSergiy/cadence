@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class IconButtonTest extends TestCase
 {
-    public function testClickInvokesActionOnce(): void
+    public function testClickInvokesActionOnce() : void
     {
         self::assertTrue(\Adw\init());
         $clicks = 0;

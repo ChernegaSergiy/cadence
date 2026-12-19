@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 final class BrowseTest extends TestCase
 {
-    public function testAlbumKeysAndArtistNavigation(): void
+    public function testAlbumKeysAndArtistNavigation() : void
     {
         self::assertTrue(\Adw\init());
         $tracks = [
@@ -41,7 +41,7 @@ final class BrowseTest extends TestCase
         self::assertSame(["A\nB", [0, 2], true], $selection);
     }
 
-    private function cardButtons(Gtk\Widget $parent): array
+    private function cardButtons(Gtk\Widget $parent) : array
     {
         $buttons = [];
         for ($child = $parent->getFirstChild(); $child; $child = $child->getNextSibling()) {

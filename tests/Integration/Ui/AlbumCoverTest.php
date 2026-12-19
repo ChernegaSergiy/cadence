@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class AlbumCoverTest extends TestCase
 {
-    public function testChangingArtworkPreservesSizeAndClipping(): void
+    public function testChangingArtworkPreservesSizeAndClipping() : void
     {
         self::assertTrue(\Adw\init());
         $cover = new AlbumCover(0, 156);

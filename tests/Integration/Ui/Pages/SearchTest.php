@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SearchTest extends TestCase
 {
-    public function testSearchReplacesResultsAndRestoresAllSongs(): void
+    public function testSearchReplacesResultsAndRestoresAllSongs() : void
     {
         self::assertTrue(\Adw\init());
         $tracks = Library::demo();

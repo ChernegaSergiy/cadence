@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SidebarTest extends TestCase
 {
-    public function testSelectionAndActivationAreIndependent(): void
+    public function testSelectionAndActivationAreIndependent() : void
     {
         self::assertTrue(\Adw\init());
         $opened = [];
@@ -19,7 +19,7 @@ final class SidebarTest extends TestCase
         });
 
         $list = $sidebar->view()->content->child;
-        if (!($list instanceof Gtk\ListBox)) {
+        if (! ($list instanceof Gtk\ListBox)) {
             $list = $list->getFirstChild();
         }
         self::assertInstanceOf(Gtk\ListBox::class, $list);

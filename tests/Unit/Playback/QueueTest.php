@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class QueueTest extends TestCase
 {
-    public function testSteppingRespectsBothBoundaries(): void
+    public function testSteppingRespectsBothBoundaries() : void
     {
         $queue = new Queue([0, 1, 2, 3]);
         self::assertSame(0, $queue->current());
@@ -28,7 +28,7 @@ final class QueueTest extends TestCase
         self::assertSame(0, $queue->current());
     }
 
-    public function testPlayNextMovesRatherThanDuplicatesATrack(): void
+    public function testPlayNextMovesRatherThanDuplicatesATrack() : void
     {
         $queue = new Queue([0, 1, 2, 3]);
         self::assertTrue($queue->playNext(2));

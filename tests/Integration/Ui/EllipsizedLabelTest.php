@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class EllipsizedLabelTest extends TestCase
 {
-    public function testOptionalStyleAndEndEllipsis(): void
+    public function testOptionalStyleAndEndEllipsis() : void
     {
         self::assertTrue(\Adw\init());
         $label = new EllipsizedLabel('Long title', 'heading');

@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class AboutDialogTest extends TestCase
 {
-    public function testApplicationMetadata(): void
+    public function testApplicationMetadata() : void
     {
         self::assertTrue(\Adw\init());
         $dialog = new AboutDialog();

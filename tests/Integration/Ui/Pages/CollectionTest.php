@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 final class CollectionTest extends TestCase
 {
-    public function testSelfTitledAlbumAndArtistHaveDifferentSubtitles(): void
+    public function testSelfTitledAlbumAndArtistHaveDifferentSubtitles() : void
     {
         self::assertTrue(\Adw\init());
         $tracks = Library::demo();

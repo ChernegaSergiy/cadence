@@ -10,7 +10,7 @@ use RuntimeException;
 
 final class DemoAudioTest extends TestCase
 {
-    public function testGeneratedWaveformAndCacheReuse(): void
+    public function testGeneratedWaveformAndCacheReuse() : void
     {
         $dir = sys_get_temp_dir() . '/cadence-' . bin2hex(random_bytes(8));
         try {
@@ -34,7 +34,7 @@ final class DemoAudioTest extends TestCase
         }
     }
 
-    public function testFailedRenameCleansUpTemporaryFile(): void
+    public function testFailedRenameCleansUpTemporaryFile() : void
     {
         $dir = sys_get_temp_dir() . '/cadence-' . bin2hex(random_bytes(8));
         mkdir("$dir/1.wav", 0700, true);
